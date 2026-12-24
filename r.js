@@ -17,9 +17,9 @@ tb.forEach((t,i)=>{t.onclick=()=>show(t.dataset.k);t.onkeydown=e=>{const d={Arro
 new IntersectionObserver(e=>S.classList.toggle('vis',e[0].isIntersecting),{threshold:.25}).observe(S);
 // νύχτα: αλλάζουν και οι δύο αίθουσες πιο κάτω
 addEventListener('nyx',()=>{const n=document.documentElement.classList.contains('nyx');$$('.how picture,.con picture').forEach(p=>p.querySelectorAll('source,img').forEach(e=>{const a=e.localName==='img'?'src':'srcset';e.setAttribute(a,e.getAttribute(a).replace(/k\/(n-)?/,n?'k/n-':'k/'))}))});
-// φόρμα: δείγμα, δεν στέλνει
+// φόρμα
 const f=$('#f'),msg=$('#msg'),ok={name:v=>v?'':'Γράψτε το όνομά σας.',phone:v=>/^\S+@\S+\.\S{2,}$/.test(v)||(/^[+\d\s().-]+$/.test(v)&&v.replace(/\D/g,'').length>=10)?'':v?'Ελέγξτε το: χρειάζεται τηλέφωνο με 10 ψηφία ή ένα email.':'Γράψτε ένα τηλέφωνο ή ένα email.'};
 const check=n=>{const i=f.elements[n],e=ok[n](i.value.trim());$('#e-'+n).textContent=e;e?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid');return!e};
 for(const n in ok)f.elements[n].addEventListener('input',e=>{if(e.target.hasAttribute('aria-invalid'))check(n)});
-f.addEventListener('submit',e=>{e.preventDefault();const bad=Object.keys(ok).filter(n=>!check(n));msg.textContent=bad.length?'':'Δείγμα σελίδας: το αίτημα δεν στάλθηκε.';if(bad.length)f.elements[bad[0]].focus()});
+f.addEventListener('submit',e=>{e.preventDefault();const bad=Object.keys(ok).filter(n=>!check(n));if(bad.length){msg.textContent='';f.elements[bad[0]].focus()}else window.steile(f,msg)});
 })();
