@@ -1,0 +1,74 @@
+// Ταξίδι κάμερας: μία κίνηση ροδέλας, δακτύλου ή πλήκτρου = ένας χώρος.
+// Η διαδρομή παίζει ως βίντεο 60 fps, πάντα στην ίδια ταχύτητα.
+(()=>{
+const mq=matchMedia('(max-width:860px)');let small=mq.matches,set=small?'m':'d';const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,NAMES=['000','036','072','108'],END=3;
+const root=document.documentElement,$=(s,e=document)=>e.querySelector(s),tour=$('#tour'),view=$('.view',tour),secs=[...tour.querySelectorAll('[data-s]')],nav=[...document.querySelectorAll('.top nav a')].slice(0,3),card=$('#card'),lamp=$('.lamp',tour);
+root.classList.add('js');
+const EXT=document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"')?'mp4':'webm';
+const film=document.createElement('div');film.className='film';film.setAttribute('aria-hidden','true');view.prepend(film);
+const layer=(tag,c)=>{const e=document.createElement(tag);e.className=c;film.append(e);return e};
+const V='?14',mk=night=>{const id=(night?'n':'')+set,S={id,loaded:{},want:false,stills:NAMES.map(()=>{const m=layer('img','fr');m.alt='';m.decoding='async';return m})};
+  S.src=i=>S.stills[i].getAttribute('src')||(S.stills[i].src=`k/s${id}${NAMES[i]}.webp${V}`);return S};
+let day=mk(false),eve=mk(true),cur=day,stills=day.stills,loaded=day.loaded;day.src(0);stills[0].classList.add('on');
+let at=0,goal=0,next=0,play=null,landed=-1e4,ringT;
+// φόρτωση: πρώτα οι διαδρομές προς τα κάτω, ποτέ όσο παίζει κάποια
+const clip=(S,k)=>new Promise((ok,no)=>fetch(`k/${S.id}${k}.${EXT}${V}`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{const v=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=URL.createObjectURL(b);v.onloadeddata=()=>ok(v);v.onerror=no;v.load()}).catch(no));
+const load=async S=>{if(S.want)return;S.want=true;NAMES.forEach((n,i)=>S.src(i));if(calm)return;
+  for(const k of['1f','2f','3f','1b','2b','3b']){while(play||S!==cur){if(S.dead)return;await new Promise(r=>setTimeout(r,120))}if(S.dead)return;try{S.loaded[k]=await clip(S,k)}catch{}}};
+document.readyState==='complete'?load(day):addEventListener('load',()=>load(day));
+const show=e=>{for(const f of film.children)f.classList.toggle('on',f===e)};
+const ring=()=>{card.classList.remove('ring');void card.offsetWidth;card.classList.add('ring')};$('#k').onclick=ring;
+const HASH=['#arxi','#it','#web','#tel'];
+const panel=i=>{if(i>=0&&(i||HASH.includes(location.hash)))history.replaceState(0,'',HASH[i]);secs.forEach((e,j)=>{e.classList.toggle('on',i===j);e.inert=i!==j});clearTimeout(ringT);card.classList.remove('ring');if(i===3)ringT=setTimeout(ring,700)};
+const mark=i=>nav.forEach((e,j)=>j+1===i?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));
+const clamp=i=>Math.max(0,Math.min(END,i));
+function land(i){at=i;play=null;landed=performance.now();show(stills[i]);
+  if(goal===i&&next){const g=clamp(i+next);next=0;if(g!==i)return aim(g)}
+  goal===i?panel(i):step()}
+function step(){ // ένα βήμα προς τη στάση-στόχο
+  if(play||goal===at)return;const dir=goal>at?1:-1,v=loaded[(dir>0?at+1:at)+(dir>0?'f':'b')];panel(-1);
+  if(!v||calm||Math.abs(goal-at)>1)return land(goal);
+  const to=at+dir,run=play={v,dir,to};v.currentTime=0;
+  const first=()=>{if(play===run)show(v)};v.requestVideoFrameCallback?v.requestVideoFrameCallback(first):v.addEventListener('playing',first,{once:true});
+  v.onended=()=>{if(play===run)land(to)};v.play().catch(()=>{if(play===run)land(to)})}
+function turn(){ // άλλαξε γνώμη στη μέση: από το ίδιο σημείο, ανάποδα
+  const p=play,home=at;if((goal-home)*p.dir>0)return;
+  const v=loaded[(p.dir>0?p.to:home)+(p.dir>0?'b':'f')];if(!v)return;const run=play={v,dir:-p.dir,to:home};at=p.to;p.v.pause();
+  v.onseeked=()=>{v.onseeked=null;if(play!==run)return;v.play().catch(()=>land(home));show(v)};v.onended=()=>{if(play===run)land(home)};v.currentTime=Math.max(.001,v.duration*(1-p.v.currentTime/p.v.duration))}
+const isNight=()=>lamp.getAttribute('aria-pressed')==='true';
+function aim(g){if(g===goal)return;goal=g;mark(g);root.classList.toggle('in',g>0||scrollY>8);root.classList.toggle('night',!g&&isNight());play?turn():step()}
+// ---- χειρονομίες: όσο είμαστε στο ταξίδι τις κρατάμε εμείς, μετά κυλάει κανονικά η σελίδα
+const pinned=()=>scrollY<=1,mine=d=>pinned()&&(!!play||(d>0?goal<END:goal>0)||performance.now()-landed<350);
+function nudge(d){
+  if(play){if(d!==play.dir){next=0;aim(at)}else if(play.v.currentTime>play.v.duration*.45)next=d<0?-END:d;return} // δεύτερη κίνηση: περιμένει τη σειρά της
+  aim(clamp(goal+d))}
+let start=0,sum=0,lastW=-1e4,used=false,hold=false;
+addEventListener('wheel',e=>{if(e.ctrlKey||!e.deltaY)return;const d=Math.sign(e.deltaY),t=performance.now();
+  if(t-lastW>170||d!==Math.sign(sum||d)){sum=0;used=false;hold=mine(d);start=t}lastW=t;
+  // συνεχόμενο γύρισμα: φτάσαμε στην κορυφή της σελίδας, ή τελείωσε η διαδρομή και συνεχίζει να γυρίζει
+  if(!hold&&d<0&&mine(d)){hold=true;start=t;sum=0;used=false}
+  if(!hold)return;if(used&&!play&&t-landed>(d<0?120:450)&&Math.abs(e.deltaY)*(e.deltaMode?33:1)>=12){if(!mine(d)){hold=false;return}used=false;sum=0;if(d<0&&t-start>1300){used=true;e.preventDefault();return aim(0)}}
+  e.preventDefault();sum+=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?600:1);if(!used&&Math.abs(sum)>=45){used=true;nudge(d)}},{passive:false});
+let y0=0,x0=0,done=false,own=null;
+view.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;x0=e.touches[0].clientX;done=false;own=e.touches.length>1?false:null},{passive:true});
+view.addEventListener('touchmove',e=>{const dy=y0-e.touches[0].clientY,dx=x0-e.touches[0].clientX;
+  if(own===null){if(Math.abs(dy)<3&&Math.abs(dx)<3)return;own=Math.abs(dy)>=Math.abs(dx)&&mine(Math.sign(dy))}
+  if(!own)return;if(e.cancelable)e.preventDefault();if(!done&&Math.abs(dy)>34){done=true;nudge(Math.sign(dy))}},{passive:false});
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const sp=e.key===' '&&!e.target.closest('a,button,input,textarea,select'),d=['ArrowDown','PageDown'].includes(e.key)||sp&&!e.shiftKey?1:['ArrowUp','PageUp'].includes(e.key)||sp?-1:0;
+  if(d&&mine(d)){e.preventDefault();if(!e.repeat)nudge(d)}});
+addEventListener('scroll',()=>{root.classList.toggle('in',goal>0||scrollY>8);mark(scrollY>innerHeight*.6?-1:goal)},{passive:true});
+const go=i=>{scrollTo(0,0);next=0;if(play){play.v.pause();play=null}if(i===goal){show(stills[i]);at=i;panel(i)}else aim(i)};
+[document.querySelector('.top .logo'),...nav].forEach((e,i)=>e.onclick=v=>{v.preventDefault();if(i!==goal||scrollY)go(i);history.replaceState(0,'',e.hash)});
+// ---- νύχτα και παλμοί στην οπτική ίνα
+lamp.onclick=()=>{if(play)return;const n=!isNight();lamp.setAttribute('aria-pressed',n);cur=n?eve:day;stills=cur.stills;loaded=cur.loaded;load(cur);root.classList.toggle('nyx',n);try{sessionStorage.nyx=n?1:0}catch{}dispatchEvent(new Event('nyx'));
+  const g=goal;cur.src(g);stills[g].decode().catch(()=>{}).then(()=>{if(g===goal&&!play&&cur===(n?eve:day)){show(stills[g]);root.classList.toggle('night',n&&!goal)}})};
+const pulse=()=>{const id=set;fetch(`k/${id}.json`).then(r=>r.json()).then(L=>{if(id!==set)return;$('.pulse',view)?.remove();const w=small?540:1280,h=small?1080:960,s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('preserveAspectRatio','xMidYMid slice');s.setAttribute('class','pulse');s.setAttribute('aria-hidden','true');s.innerHTML=L.map((l,i)=>`<path pathLength="100" style="animation-delay:${-i*.7}s" d="M${l.map(p=>(p[0]*w).toFixed(1)+' '+(p[1]*h).toFixed(1)).join('L')}"/>`).join('');film.after(s)}).catch(()=>{})};pulse();
+// το παράθυρο έγινε στενό ή φαρδύ: παίρνουμε τις εικόνες της άλλης διάταξης, στον ίδιο χώρο
+mq.addEventListener('change',()=>{if(play){play.v.pause();play=null}next=0;at=goal;const old=[...film.children],n=cur===eve;day.dead=eve.dead=true;small=mq.matches;set=small?'m':'d';day=mk(false);eve=mk(true);cur=n?eve:day;stills=cur.stills;loaded=cur.loaded;const g=goal,S=cur;S.src(g);panel(g);pulse();
+  stills[g].decode().catch(()=>{}).then(()=>{if(S===cur&&!play)show(stills[goal]);old.forEach(e=>{if(e.localName==='video'){e.pause();URL.revokeObjectURL(e.src)}e.remove()});load(cur)})});
+// η νύχτα κρατιέται από σελίδα σε σελίδα
+addEventListener('load',()=>{try{if(sessionStorage.nyx==='1'&&!isNight())lamp.onclick()}catch{}});
+const h0=HASH.indexOf(location.hash);if(h0>0){at=goal=h0;day.src(h0);show(stills[h0]);mark(h0);root.classList.add('in');panel(h0)}else panel(0);
+history.scrollRestoration='manual';const deep=h0<0&&location.hash.length>1&&document.getElementById(location.hash.slice(1));deep?deep.scrollIntoView():scrollTo(0,0);
+requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('boot')));
+window.__t={get set(){return cur.id},get at(){return at},get goal(){return goal},get next(){return next},get playing(){return play&&play.v},get loaded(){return loaded},go}})();
