@@ -7,15 +7,16 @@ root.classList.add('js');
 const EXT=document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"')?'mp4':'webm';
 const film=document.createElement('div');film.className='film';film.setAttribute('aria-hidden','true');view.prepend(film);
 const layer=(tag,c)=>{const e=document.createElement(tag);e.className=c;film.append(e);return e};
-const V='?14',mk=night=>{const id=(night?'n':'')+set,S={id,loaded:{},want:false,stills:NAMES.map(()=>{const m=layer('img','fr');m.alt='';m.decoding='async';return m})};
+const V='?15',mk=night=>{const id=(night?'n':'')+set,S={id,loaded:{},want:false,stills:NAMES.map(()=>{const m=layer('img','fr');m.alt='';m.decoding='async';return m})};
   S.src=i=>S.stills[i].getAttribute('src')||(S.stills[i].src=`k/s${id}${NAMES[i]}.webp${V}`);return S};
 let day=mk(false),eve=mk(true),cur=day,stills=day.stills,loaded=day.loaded;day.src(0);stills[0].classList.add('on');
 let at=0,goal=0,next=0,play=null,landed=-1e4,ringT;
 // φόρτωση: πρώτα οι διαδρομές προς τα κάτω, ποτέ όσο παίζει κάποια
 const clip=(S,k)=>new Promise((ok,no)=>fetch(`k/${S.id}${k}.${EXT}${V}`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{const v=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=URL.createObjectURL(b);v.onloadeddata=()=>ok(v);v.onerror=no;v.load()}).catch(no));
-const load=async S=>{if(S.want)return;S.want=true;NAMES.forEach((n,i)=>S.src(i));if(calm)return;
-  for(const k of['1f','2f','3f','1b','2b','3b']){while(play||S!==cur){if(S.dead)return;await new Promise(r=>setTimeout(r,120))}if(S.dead)return;try{S.loaded[k]=await clip(S,k)}catch{}}};
-document.readyState==='complete'?load(day):addEventListener('load',()=>load(day));
+const load=async S=>{if(S.want)return;S.want=true;if(calm)return NAMES.forEach((n,i)=>S.src(i));S.src(1);
+  for(const k of['1f','2f','3f','1b','2b','3b']){while(play||S!==cur){if(S.dead)return;await new Promise(r=>setTimeout(r,120))}if(S.dead)return;try{S.loaded[k]=await clip(S,k)}catch{}NAMES.forEach((n,i)=>S.src(i))}};
+// το πρώτο βίντεο ξεκινάει μόλις φανεί το κτίριο, δεν περιμένει όλη τη σελίδα
+stills[0].decode().catch(()=>{}).then(()=>load(cur));
 const show=e=>{for(const f of film.children)f.classList.toggle('on',f===e)};
 const ring=()=>{card.classList.remove('ring');void card.offsetWidth;card.classList.add('ring')};$('#k').onclick=ring;
 const HASH=['#arxi','#it','#web','#tel'];
@@ -27,7 +28,7 @@ function land(i){at=i;play=null;landed=performance.now();show(stills[i]);
   goal===i?panel(i):step()}
 function step(){ // ένα βήμα προς τη στάση-στόχο
   if(play||goal===at)return;const dir=goal>at?1:-1,v=loaded[(dir>0?at+1:at)+(dir>0?'f':'b')];panel(-1);
-  if(!v||calm||Math.abs(goal-at)>1)return land(goal);
+  const cut=!v||calm||Math.abs(goal-at)>1;film.classList.toggle('soft',cut&&!calm);if(cut){const g=goal;cur.src(g);return land(g)} // το βίντεο δεν ήρθε ακόμα: μαλακό πέρασμα
   const to=at+dir,run=play={v,dir,to};v.currentTime=0;
   const first=()=>{if(play===run)show(v)};v.requestVideoFrameCallback?v.requestVideoFrameCallback(first):v.addEventListener('playing',first,{once:true});
   v.onended=()=>{if(play===run)land(to)};v.play().catch(()=>{if(play===run)land(to)})}
