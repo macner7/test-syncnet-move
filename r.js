@@ -22,5 +22,5 @@ addEventListener('nyx',()=>{const n=document.documentElement.classList.contains(
 const f=$('#f'),msg=$('#msg'),ok={name:v=>v?'':'Γράψτε το όνομά σας.',phone:v=>/^\S+@\S+\.\S{2,}$/.test(v)||(/^[+\d\s().-]+$/.test(v)&&v.replace(/\D/g,'').length>=10)?'':v?'Ελέγξτε το: χρειάζεται τηλέφωνο με 10 ψηφία ή ένα email.':'Γράψτε ένα τηλέφωνο ή ένα email.'};
 const check=n=>{const i=f.elements[n],e=ok[n](i.value.trim());$('#e-'+n).textContent=e;e?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid');return!e};
 for(const n in ok)f.elements[n].addEventListener('input',e=>{if(e.target.hasAttribute('aria-invalid'))check(n)});
-f.addEventListener('submit',e=>{e.preventDefault();const bad=Object.keys(ok).filter(n=>!check(n));if(bad.length){msg.textContent='';f.elements[bad[0]].focus()}else window.steile(f,msg)});
+f.noValidate=true;f.addEventListener('submit',e=>{const bad=Object.keys(ok).filter(n=>!check(n));if(bad.length){e.preventDefault();msg.textContent='';f.elements[bad[0]].focus()}else if(window.steile){e.preventDefault();window.steile(f,msg)}});
 })();

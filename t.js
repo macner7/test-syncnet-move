@@ -1,7 +1,7 @@
 // Ταξίδι κάμερας: μία κίνηση ροδέλας, δακτύλου ή πλήκτρου = ένας χώρος.
 // Η διαδρομή παίζει ως βίντεο 60 fps, πάντα στην ίδια ταχύτητα.
 (()=>{
-const mq=matchMedia('(max-width:860px)');let small=mq.matches,set=small?'m':'d';const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,light=!!navigator.connection&&(navigator.connection.saveData||/2g/.test(navigator.connection.effectiveType)),NAMES=['000','036','072','108'],END=3;
+const mq=matchMedia('(max-width:860px) and (min-height:501px),(max-width:860px) and (orientation:portrait)');let small=mq.matches,set=small?'m':'d';const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,light=!!navigator.connection&&(navigator.connection.saveData||/2g/.test(navigator.connection.effectiveType)),NAMES=['000','036','072','108'],END=3;
 const root=document.documentElement,$=(s,e=document)=>e.querySelector(s),tour=$('#tour'),view=$('.view',tour),secs=[...tour.querySelectorAll('[data-s]')],nav=[...document.querySelectorAll('.top nav .g>a')],dots=[...tour.querySelectorAll('.stops button')],card=$('#card'),lamp=$('.lamp',tour);
 root.classList.add('js');
 const EXT=document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"')?'mp4':'webm';

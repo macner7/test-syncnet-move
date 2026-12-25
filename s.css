@@ -39,3 +39,5 @@ p,li{text-wrap:pretty}
 @media(max-width:860px){.top{gap:12px}.top .logo{font-size:1.38rem}.sn{width:32px;height:32px;font-size:.88rem;margin-right:8px}.top .c{padding-inline:15px}}
 @media(max-width:380px){.top .logo{font-size:1.2rem}.sn{width:29px;height:29px;font-size:.8rem;margin-right:7px}.top .c{padding-inline:12px;font-size:1rem}.menu{font-size:1rem}}@media(max-width:340px){.top .logo{font-size:0}.top .logo .sn{width:36px;height:36px;font-size:1rem;margin:0}}
 @media(min-width:861px) and (max-width:1030px){.top{gap:12px;padding-inline:24px}.top nav{gap:9px}.top nav a{font-size:.875rem!important}.top .logo{font-size:1.35rem}.top .c{padding-inline:14px;font-size:.9375rem}.gx{width:18px;margin-right:-4px}}
+
+@media(hover:hover){.stops button{position:relative}.stops button::after{content:attr(aria-label);position:absolute;bottom:calc(100% + 8px);left:50%;translate:-50% 0;padding:6px 12px;border-radius:10px;background:var(--ink);color:#fff;font:700 1rem Manrope,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}.stops button:hover::after,.stops button:focus-visible::after{opacity:1}}

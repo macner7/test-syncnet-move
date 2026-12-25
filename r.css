@@ -62,3 +62,13 @@ footer{background:var(--ink);color:#fff;padding:clamp(60px,6vw,110px) var(--pad)
 #crm{background:#fff}.nyx #crm{background:#0a1c25}.twh{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 40px;padding:0 calc(var(--pad) - clamp(12px,1.4vw,22px)) clamp(30px,3.6vw,60px)}#crm .twh{display:flex}.twh .lnk{margin:0 0 8px}@media(max-width:860px){.twin{padding:70px 12px 12px}.twin>h2{padding:0 8px 26px}.twin>div{grid-template-columns:minmax(0,1fr)}.tw{aspect-ratio:auto;height:600px;border-radius:26px}.twh{padding:0 8px 26px}}
 @media(min-width:861px) and (max-width:1600px){.pt-acc span{top:-62px;left:-44px}}
 @media(min-width:861px) and (max-height:780px){.js .note{top:88px;bottom:16px;padding:22px 32px;gap:14px}.js .note h2{font-size:2.1rem}.js .intro>p{display:none}.fl{margin-top:12px}.fl button{padding:5px 0}.fd h3{font-size:1.8rem;margin:0}.fd h4{margin-top:14px}}
+
+/* χωρίς JS: ο χάρτης του ελέγχου μένει απλή εικόνα */
+html:not(.js) .say{display:flex;flex-direction:column;gap:32px}html:not(.js) .say>div{order:-1}html:not(.js) .map{width:auto!important;transform:none!important}html:not(.js) .map img{width:100%;height:auto}
+/* κινητό στο πλάι: κείμενο και κτίριο δίπλα δίπλα */
+@media(orientation:landscape) and (max-height:500px){.js .view{min-height:0}.film,.pulse{height:100%}
+.js .say>div{top:64px;bottom:8px;left:var(--pad);right:auto;height:auto;translate:none;width:min(27vw,310px);display:flex;flex-direction:column;align-items:flex-start;justify-content:safe center}.js .say h1{font-size:1.8rem}.js .say p{font-size:1rem;line-height:1.35;margin:10px 0 14px;max-width:none}.js .say .lnk{display:none}.js .say .btn,.js .p .btn{min-height:46px;padding:0 16px;font-size:1rem}
+.js .say .lamp{left:auto;right:12px;bottom:10px;min-height:44px;padding:0 16px 0 8px;border-radius:26px;background:#f4efe7e6}.night .say .lamp{background:#04222de6}
+.js .p>div,.js .p.web>div{top:72px;bottom:10px;left:12px;right:auto;width:44vw;max-height:none;padding:14px 20px;border-radius:20px;translate:-110% 0;justify-content:safe center}.js .p.web>div{left:auto;right:12px;translate:110% 0}.js .p h2{font-size:1.7rem}.js .p p{font-size:1rem;line-height:1.35;margin:8px 0 12px}.js .p ul,.js .win{display:none}
+.js .call{left:auto;right:12px;bottom:auto;top:76px;width:min(330px,46vw);padding:12px 18px}.call strong{font-size:1.35rem}.call dl{margin-top:8px;padding-top:8px}.call dd{white-space:normal}
+.js .stops,.js .view:has(.on.p) .stops{top:auto;bottom:10px;left:50%;right:auto;translate:-50% 0}.js .view:has(.on.p) .stops{left:auto;right:12px;translate:none}.js .view:has(.web.on) .stops{left:12px;right:auto}.stops a{width:38px;padding:0;justify-content:center}.stops span{display:none}}
