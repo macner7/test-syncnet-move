@@ -2,6 +2,7 @@
 // μενού και σύνδεσμοι μέσα στη σελίδα
 const top=$('.top'),mb=$('.menu'),menu=o=>{top.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);mb.textContent=o?'Κλείσιμο':'Μενού'};mb.onclick=()=>menu(!top.classList.contains('open'));
 top.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});addEventListener('keydown',e=>{if(e.key==='Escape'&&top.classList.contains('open')){menu(false);mb.focus()}});document.addEventListener('click',e=>{if(!top.contains(e.target))menu(false)});
+$$('.gx').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';$$('.gx').forEach(x=>x.setAttribute('aria-expanded',x===b&&o))});const shut=()=>$$('.gx').forEach(x=>x.setAttribute('aria-expanded','false'));document.addEventListener('click',e=>{if(!e.target.closest('.g'))shut()});document.addEventListener('focusin',e=>{if(!e.target.closest('.g'))shut()});addEventListener('keydown',e=>{const o=$('.gx[aria-expanded=true]');if(e.key==='Escape'&&o){shut();o.focus()}});
 $$('a[href="#pos"],a[href="#epikoinonia"],a[href="#elegxos"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$(a.hash).scrollIntoView({behavior:ease});history.replaceState(0,'',a.hash)}));
 // έλεγχος: η κάμερα πλησιάζει στο σημείο
 const A=$('.audit'),st=$('.stage',A),map=$('.map',A),pts=$$('.pt',A),fd=$$('.fd',A),nx=$('#nx'),al=$('#al');let cur=-1;
