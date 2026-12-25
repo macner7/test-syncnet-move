@@ -13,8 +13,10 @@ let day=mk(false),eve=mk(true),cur=day,stills=day.stills,loaded=day.loaded;day.s
 let at=0,goal=0,next=0,play=null,landed=-1e4,ringT;
 // φόρτωση: πρώτα οι διαδρομές προς τα κάτω, ποτέ όσο παίζει κάποια
 const clip=(S,k)=>new Promise((ok,no)=>fetch(`k/${S.id}${k}.${EXT}${V}`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{const v=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=URL.createObjectURL(b);v.onloadeddata=()=>ok(v);v.onerror=no;v.load()}).catch(no));
-const load=async S=>{if(S.want)return;S.want=true;if(calm||light)return NAMES.forEach((n,i)=>S.src(i));S.src(1);
-  for(const k of['1f','2f','3f','1b','2b','3b']){while(play||S!==cur){if(S.dead)return;await new Promise(r=>setTimeout(r,120))}if(S.dead)return;try{S.loaded[k]=await clip(S,k)}catch{}NAMES.forEach((n,i)=>S.src(i))}};
+const NEAR=[['1f','2f','3f','1b'],['2f','1b','3f','2b'],['3f','2b','3b','1b'],['3b','2b','1b']];
+const load=async S=>{if(S.want)return S.wake?.();S.want=true;if(calm||light)return NAMES.forEach((n,i)=>S.src(i));S.src(1);const had=new Set;
+  for(;;){while(play||S!==cur){if(S.dead)return;await new Promise(r=>setTimeout(r,120))}if(S.dead||had.size===6)return;const k=NEAR[at].find(k=>!had.has(k));if(!k){await new Promise(r=>S.wake=r);continue}
+    had.add(k);try{S.loaded[k]=await clip(S,k)}catch{}NAMES.forEach((n,i)=>S.src(i))}};
 // το πρώτο βίντεο ξεκινάει μόλις φανεί το κτίριο, δεν περιμένει όλη τη σελίδα
 stills[0].decode().catch(()=>{}).then(()=>load(cur));
 const show=e=>{for(const f of film.children)f.classList.toggle('on',f===e)};
@@ -23,7 +25,7 @@ const HASH=['#arxi','#it','#web','#tel'];
 const panel=i=>{if(i>=0&&(i||HASH.includes(location.hash)))history.replaceState(0,'',HASH[i]);secs.forEach((e,j)=>{e.classList.toggle('on',i===j);e.inert=i!==j});clearTimeout(ringT);card.classList.remove('ring');if(i===3)ringT=setTimeout(ring,700)};
 const mark=i=>nav.forEach((e,j)=>j+1===i?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));const spot=i=>dots.forEach((e,j)=>j===i?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));dots.forEach((e,i)=>e.onclick=()=>{if(i!==goal)go(i)});
 const clamp=i=>Math.max(0,Math.min(END,i));
-function land(i){at=i;play=null;landed=performance.now();show(stills[i]);
+function land(i){at=i;play=null;cur.wake?.();landed=performance.now();show(stills[i]);
   if(goal===i&&next){const g=clamp(i+next);next=0;if(g!==i)return aim(g)}
   goal===i?panel(i):step()}
 function step(){ // ένα βήμα προς τη στάση-στόχο
