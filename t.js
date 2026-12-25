@@ -9,7 +9,7 @@ const film=document.createElement('div');film.className='film';film.setAttribute
 const layer=(tag,c)=>{const e=document.createElement(tag);e.className=c;film.append(e);return e};
 const V='?15',mk=night=>{const id=(night?'n':'')+set,S={id,loaded:{},want:false,stills:NAMES.map(()=>{const m=layer('img','fr');m.alt='';m.decoding='async';return m})};
   S.src=i=>S.stills[i].getAttribute('src')||(S.stills[i].src=`k/s${id}${NAMES[i]}.webp${V}`);return S};
-let day=mk(false),eve=mk(true),cur=day,stills=day.stills,loaded=day.loaded;day.src(0);stills[0].classList.add('on');
+let day=mk(false),eve=mk(true),cur=root.classList.contains('nyx')?eve:day,stills=cur.stills,loaded=cur.loaded;cur.src(0);if(cur===eve){lamp.setAttribute('aria-pressed',true);root.classList.add('night')}stills[0].classList.add('on');
 let at=0,goal=0,next=0,play=null,landed=-1e4,ringT;
 // φόρτωση: πρώτα οι διαδρομές προς τα κάτω, ποτέ όσο παίζει κάποια
 const clip=(S,k)=>new Promise((ok,no)=>fetch(`k/${S.id}${k}.${EXT}${V}`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{const v=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=URL.createObjectURL(b);v.onloadeddata=()=>ok(v);v.onerror=no;v.load()}).catch(no));
@@ -63,7 +63,7 @@ addEventListener('scroll',()=>{root.classList.toggle('in',goal>0||scrollY>8);con
 const go=i=>{scrollTo(0,0);next=0;if(play){play.v.pause();play=null}if(i===goal){show(stills[i]);at=i;panel(i)}else aim(i)};
 [document.querySelector('.top .logo'),...nav].forEach((e,i)=>e.onclick=v=>{v.preventDefault();if(i!==goal||scrollY)go(i);history.replaceState(0,'',e.hash)});
 // ---- νύχτα και παλμοί στην οπτική ίνα
-lamp.onclick=()=>{if(play)return;const n=!isNight();lamp.setAttribute('aria-pressed',n);cur=n?eve:day;stills=cur.stills;loaded=cur.loaded;load(cur);root.classList.toggle('nyx',n);try{sessionStorage.nyx=n?1:0}catch{}dispatchEvent(new Event('nyx'));film.classList.add('dusk');clearTimeout(lamp.t);lamp.t=setTimeout(()=>film.classList.remove('dusk'),1300);
+lamp.onclick=()=>{if(play)return;const n=!isNight();lamp.setAttribute('aria-pressed',n);cur=n?eve:day;stills=cur.stills;loaded=cur.loaded;load(cur);root.classList.toggle('nyx',n);try{localStorage.nyx=n?1:0}catch{}dispatchEvent(new Event('nyx'));film.classList.add('dusk');clearTimeout(lamp.t);lamp.t=setTimeout(()=>film.classList.remove('dusk'),1300);
   const g=goal;cur.src(g);stills[g].decode().catch(()=>{}).then(()=>{if(g===goal&&!play&&cur===(n?eve:day)){show(stills[g]);root.classList.toggle('night',n&&!goal)}})};
 // μικρή ζωή στο κτίριο: λαμπάκια στους servers, γράφημα στην αίθουσα, οθόνη στο κατάστημα (σημεία στην εικόνα των 1920 ή 810 px)
 const life=m=>{const k=2/3,r=(x,y,w,h,c,s)=>`<rect class="${c}" x="${(x*k).toFixed(1)}" y="${(y*k).toFixed(1)}" width="${(w*k).toFixed(1)}" height="${(h*k).toFixed(1)}" style="${s}"/>`,P=m?[253,284,317,349,382,414,447,480,512]:[986,1028,1072,1116,1161,1207,1252,1298,1341],top=m?1232:986,step=m?13:16;let o='',n=7;const rnd=()=>(n=n*73%997)/997;
@@ -74,9 +74,9 @@ const pulse=()=>{const id=set;fetch(`k/${id}.json`).then(r=>r.json()).then(L=>{i
 // το παράθυρο έγινε στενό ή φαρδύ: παίρνουμε τις εικόνες της άλλης διάταξης, στον ίδιο χώρο
 mq.addEventListener('change',()=>{if(play){play.v.pause();play=null}next=0;at=goal;const old=[...film.children],n=cur===eve;day.dead=eve.dead=true;small=mq.matches;set=small?'m':'d';day=mk(false);eve=mk(true);cur=n?eve:day;stills=cur.stills;loaded=cur.loaded;const g=goal,S=cur;S.src(g);panel(g);pulse();
   stills[g].decode().catch(()=>{}).then(()=>{if(S===cur&&!play)show(stills[goal]);old.forEach(e=>{if(e.localName==='video'){e.pause();URL.revokeObjectURL(e.src)}e.remove()});load(cur)})});
-// η νύχτα κρατιέται από σελίδα σε σελίδα
-addEventListener('load',()=>{try{if(sessionStorage.nyx==='1'&&!isNight())lamp.onclick()}catch{}});
-const h0=HASH.indexOf(location.hash);if(h0>0){at=goal=h0;spot(h0);day.src(h0);show(stills[h0]);mark(h0);root.classList.add('in');panel(h0)}else panel(0);
+// ανοίγει με νύχτα: και οι εικόνες πιο κάτω
+addEventListener('DOMContentLoaded',()=>{if(isNight())dispatchEvent(new Event('nyx'))});
+const h0=HASH.indexOf(location.hash);if(h0>0){at=goal=h0;spot(h0);cur.src(h0);root.classList.remove('night');show(stills[h0]);mark(h0);root.classList.add('in');panel(h0)}else panel(0);
 history.scrollRestoration='manual';const deep=h0<0&&location.hash.length>1&&document.getElementById(location.hash.slice(1));deep?deep.scrollIntoView():scrollTo(0,0);
 requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('boot')));
 window.__t={get set(){return cur.id},get at(){return at},get goal(){return goal},get next(){return next},get playing(){return play&&play.v},get loaded(){return loaded},go}})();

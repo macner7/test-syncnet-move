@@ -9,7 +9,7 @@ const inn=()=>root.classList.toggle('in',scrollY>30);addEventListener('scroll',i
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.getElementById(a.hash.slice(1));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:ease});history.replaceState(0,'',a.hash)}));
 // νύχτα: ίδια επιλογή σε όλο το site
 const lamp=$('.lamp'),swap=()=>{const n=root.classList.contains('nyx');lamp?.setAttribute('aria-pressed',n);$$('picture[data-nyx],.con picture').forEach(p=>p.querySelectorAll('source,img').forEach(e=>{const a=e.localName==='img'?'src':'srcset',o=e.getAttribute(a),w=o.replace(/([ek])\/(n-)?/,n?'$1/n-':'$1/');if(w!==o)e.setAttribute(a,w)}))};
-if(root.classList.contains('nyx'))swap();if(lamp)lamp.onclick=()=>{const n=root.classList.toggle('nyx');try{sessionStorage.nyx=n?1:0}catch{}swap()};
+if(root.classList.contains('nyx'))swap();if(lamp)lamp.onclick=()=>{const n=root.classList.toggle('nyx');try{localStorage.nyx=n?1:0}catch{}swap()};
 // περιπτώσεις υποστήριξης
 const cs=$('.cases');if(cs){const tb=$$('[role=tab]',cs),im=$$('.ci',cs),ol=$$('.steps ol',cs),show=i=>{tb.forEach((t,j)=>{t.setAttribute('aria-selected',i===j);t.tabIndex=i===j?0:-1});im.forEach((m,j)=>{m.loading='eager';m.classList.toggle('on',i===j)});ol.forEach((o,j)=>o.classList.toggle('on',i===j))};
   tb.forEach((t,i)=>{t.onclick=()=>show(i);t.onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();const n=(i+d+tb.length)%tb.length;show(n);tb[n].focus()}}});tb.forEach((t,j)=>t.tabIndex=j?-1:0)}
