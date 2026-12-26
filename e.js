@@ -68,8 +68,4 @@ bs.forEach(b=>b.onclick=()=>{press(bs,b);nm.dataset.k=b.dataset.k;$$('.ntx p',nm
 inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};
 new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){$$('img',nm).forEach(i=>i.loading='eager');o.disconnect()}},{rootMargin:'400px'}).observe(nm);
 $('.btn',nm).addEventListener('click',()=>{const c=$('#f [name=company]'),t=inp.value.trim();if(t&&c&&!c.value)c.value=t})}
-/* Μια παραγγελία, από τις δύο πλευρές */
-const od=$('.ord');if(od){const n=$('.orn',od),o1=$('.o1',od),o2=$('.o2',od),x=$('.nxt',od),buy=$('.buy',od),T=['','Ευχαριστούμε. Λάβαμε την παραγγελία σας.','Το δέμα σας είναι έτοιμο.','Το δέμα σας είναι στον δρόμο.'],B=['','Ετοίμασα το δέμα','Το πήρε η μεταφορική','Ξανά από την αρχή'];
-const go=s=>{od.dataset.s=s;n.textContent=T[s];x.textContent=B[s];o1.textContent=s?7:6;o2.textContent=s?7:8;[o1,o2].forEach(e=>e.classList.toggle('up',s===1))};
-buy.onclick=()=>{go(1);x.focus({preventScroll:true});if(innerWidth<=860)$('.ors',od).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})};x.onclick=()=>{const s=(+od.dataset.s+1)%4;go(s);if(!s){buy.focus({preventScroll:true});if(innerWidth<=860)$('.orc',od).scrollIntoView({block:'center'})}}}
 })();
