@@ -2,7 +2,7 @@
 (()=>{window.__e=1;const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],root=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ease=calm?'instant':'smooth',small=matchMedia('(max-width:860px)');
 const press=(l,b)=>l.forEach(x=>x.setAttribute('aria-pressed',x===b));
 // μενού
-const top=$('.top'),mb=$('.menu'),menu=o=>{top.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);mb.textContent=o?'Κλείσιμο':'Μενού'};mb.onclick=()=>menu(!top.classList.contains('open'));
+const root0=document.documentElement,top=$('.top'),mb=$('.menu'),menu=o=>{top.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);mb.textContent=o?'Κλείσιμο':'Μενού';root0.classList.toggle('mo',o);$$('main,footer,.sk').forEach(e=>e.inert=o)};mb.onclick=()=>menu(!top.classList.contains('open'));matchMedia('(min-width:861px)').onchange=()=>menu(false);
 top.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});addEventListener('keydown',e=>{if(e.key==='Escape'&&top.classList.contains('open')){menu(false);mb.focus()}});document.addEventListener('click',e=>{if(!top.contains(e.target))menu(false)});
 $$('.gx').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';$$('.gx').forEach(x=>x.setAttribute('aria-expanded',x===b&&o))});const shut=()=>$$('.gx').forEach(x=>x.setAttribute('aria-expanded','false'));document.addEventListener('click',e=>{if(!e.target.closest('.g'))shut()});document.addEventListener('focusin',e=>{if(!e.target.closest('.g'))shut()});addEventListener('keydown',e=>{const o=$('.gx[aria-expanded=true]');if(e.key==='Escape'&&o){shut();o.focus()}});
 const inn=()=>root.classList.toggle('in',scrollY>30);addEventListener('scroll',inn,{passive:true});inn();
@@ -68,4 +68,5 @@ bs.forEach(b=>b.onclick=()=>{press(bs,b);nm.dataset.k=b.dataset.k;$$('.ntx p',nm
 inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};
 new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){$$('img',nm).forEach(i=>i.loading='eager');o.disconnect()}},{rootMargin:'400px'}).observe(nm);
 $('.btn',nm).addEventListener('click',()=>{const c=$('#f [name=company]'),t=inp.value.trim();if(t&&c&&!c.value)c.value=t})}
+if(window.__l)lamp?.click();
 })();

@@ -90,3 +90,6 @@ footer{position:relative;overflow:hidden}footer>*{position:relative}footer::afte
 .hc{margin:0 var(--pad);padding:0 0 clamp(44px,5vw,80px);font-size:1.125rem;font-weight:600}.hc span{margin-right:.6em}.hc a{font-weight:700;text-underline-offset:.3em;display:inline-block;padding:10px 0}
 .how .pay h3::before{content:none}
 .con:has(img[src*="til"]){background:#1b5a56}.nyx .con:has(img[src*="til"]){background:#0c2e33}@media(min-width:861px) and (max-width:1200px) and (max-height:760px){.note h2{font-size:1.9rem}.note .intro>p{margin-block:8px}}
+/* 26/12: μετά τον έλεγχο */
+#f input,#f textarea{scroll-margin:130px 0 40px}
+@media(max-width:860px){.top.open nav{height:calc(100dvh - 100%);height:calc(100dvh - 64px);max-height:none;align-content:start}html.mo{overflow:hidden}form{width:100%}.cp{flex-wrap:wrap;gap:4px 24px;justify-content:flex-start}.cp>*{white-space:nowrap}}
