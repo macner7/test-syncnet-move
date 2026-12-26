@@ -173,3 +173,8 @@ html.crm:not(.in) .top{color:#fff}html.crm:not(.in) .top .c{background:#fff;colo
 @media(max-width:860px){.th.et>picture::after{background:linear-gradient(#0a1c25f5 40%,#0a1c2500 78%)}.edra picture img{object-position:36% 50%}}
 .th.et h1 span{display:block}@media(min-width:861px){.th.et h1{max-width:none}.th.et>div{width:min(62vw,1150px)}}@media(max-width:860px){.th.et .lnk{display:flex;width:fit-content;margin:8px 0 0}}
 .th.et h1{line-height:1.04}
+
+/* Πιστοποιήσεις */
+.cert{background:#fff;padding:clamp(80px,8vw,140px) var(--pad)}.nyx .cert{background:#0a1c25;color:#fff}.cert ul{list-style:none;margin:clamp(28px,3.4vw,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid currentColor}.cert li{border:0;padding:clamp(18px,1.7vw,28px) clamp(14px,1.6vw,30px) 6px;display:flex;flex-direction:column;border-left:1px solid #0f253030}.nyx .cert li{border-color:#ffffff33}.cert li:first-child{border-left:0;padding-left:0}.cert small,.nyx .cert small{font-size:1rem;font-weight:600;color:inherit;opacity:.8;margin-bottom:clamp(28px,3vw,56px)}.cert span{font-size:1.125rem;font-weight:700}.cert b{font-size:clamp(1.9rem,3vw,3.7rem);font-weight:800;letter-spacing:-.045em;line-height:1.08}.cert p{margin:10px 0 0;font-size:clamp(1.0625rem,1.15vw,1.25rem)}
+@media(max-width:860px){.cert{padding-block:70px}.cert ul{grid-template-columns:1fr 1fr}.cert li{padding:18px 14px 26px}.cert li:nth-child(odd){border-left:0;padding-left:0}.cert li:nth-child(n+3){border-top:1px solid #0f253030}.nyx .cert li:nth-child(n+3){border-color:#ffffff33}.cert small,.nyx .cert small{margin-bottom:22px}.cert b{font-size:clamp(1.6rem,8vw,2.5rem)}}
+.steps>div{display:contents}#pistopoiiseis{scroll-margin-top:60px}
