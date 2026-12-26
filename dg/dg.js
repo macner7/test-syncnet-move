@@ -25,7 +25,7 @@ if (bag) {
   };
   $$('[data-add]').forEach(b => b.onclick = () => {
     const [k, p] = b.dataset.add.split('|'), v = C.get(k);
-    v ? v.q++ : C.set(k, { q: 1, p: +p, i: $('img', b.closest('li')).getAttribute('src') }); draw(); bag.showModal();
+    v ? v.q++ : C.set(k, { q: 1, p: +p, i: b.dataset.img || $('img', b.closest('li')).getAttribute('src') }); draw(); bag.showModal();
   });
   l.onclick = e => {
     const b = e.target.closest('[data-k]'); if (!b) return;
@@ -65,3 +65,19 @@ if (now) {
   const t = new Date, we = d => d % 6 === 0, x = t.getHours() + t.getMinutes() / 60, [a, z] = we(t.getDay()) ? [9, 19] : [7.5, 18], op = d => we(d) ? '9:00' : '7:30';
   now.textContent = x >= a && x < z ? `Είμαστε ανοιχτά, ως τις ${z}:00.` : x < a ? `Ανοίγουμε στις ${op(t.getDay())}.` : `Ανοίγουμε αύριο στις ${op((t.getDay() + 1) % 7)}.`;
 }
+
+/* σχέδιο και έργο: σύρσιμο με δάχτυλο, ποντίκι ή βελάκια */
+const sx = $('.sx');
+if (sx) { const g = $('input', sx), f = () => sx.style.setProperty('--v', g.value + '%'); g.oninput = f; f() }
+/* εικόνες που αλλάζουν με ένα κουμπί: χρώμα βάζου, ώρα στο καφέ */
+const turn = (box, i) => $$(':scope > .cover', box).forEach((c, j) => c.classList.toggle('on', i === j));
+const vaf = $('.vaf');
+if (vaf) {
+  const bs = $$('.sw button', vaf), bt = $('.bt', vaf);
+  bs.forEach((b, i) => b.onclick = () => { press(bs, b); turn(vaf, i); vaf.dataset.i = i; const t = b.dataset.t; $('p', vaf).textContent = t + ', 64 €'; bt.dataset.add = `Βάζο Αυλή, ${t.toLowerCase()}|64`; bt.dataset.img = `dg/vaz-${i}-m.webp` });
+}
+const hr = $('.hr');
+if (hr) { const bs = $$('button', hr), h = hr.parentElement; bs.forEach(b => b.onclick = () => { press(bs, b); turn(h, +b.dataset.i); $('p', h).textContent = b.dataset.t }) }
+/* ιατρείο: η εικόνα ακολουθεί τη θεραπεία */
+const arc = $('.arc');
+if (arc) $$('.fro details').forEach((d, i) => d.addEventListener('toggle', () => { if (d.open) turn(arc, i) }));

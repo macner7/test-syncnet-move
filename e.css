@@ -210,3 +210,6 @@ html:not(.js) .nm{display:none}
 @media(min-width:861px) and (max-width:1560px){.l2 article{padding:22px 18px}.l2 ul{gap:8px}.l2 li{padding:12px 9px;font-size:.875rem;letter-spacing:-.02em}}
 @media(min-width:861px){.net .keys,.net .hrs{max-width:calc(100% - 26px)}.net .keys button{font-size:1.0625rem}}
 .prv .lamp{position:static;margin-top:26px}
+/* 26/12: η τεχνική εταιρεία σε γκρι μπετόν */
+.nm[data-k=etaireia] .nsc{background:#474c4f;color:#fff}.nm[data-k=etaireia] .nsc em{background:#fff;color:#14171a}.nsc .i-etaireia{inset:0;width:100%;height:100%;aspect-ratio:auto;object-position:100% 50%}.nmp .nsc .i-etaireia{inset:0;height:100%;object-position:50% 30%}.nm[data-k=etaireia] .nmp .nsc::after{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(#25282a00,#25282af2 55%)}.nm[data-k=etaireia] .nmp .ntx{top:auto;bottom:11cqw;z-index:1}.nm[data-k=etaireia] .nmp .ntp{z-index:1}
+.nm[data-k=etaireia] .nsc:not(.nmp .nsc)::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#25282ad9 30%,#25282a00 72%)}.nm[data-k=etaireia] .nsc>:not(img){z-index:1}
