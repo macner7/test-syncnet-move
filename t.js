@@ -7,7 +7,7 @@ root.classList.add('js');
 const EXT=document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"')?'mp4':'webm';
 const film=document.createElement('div');film.className='film';film.setAttribute('aria-hidden','true');view.prepend(film);
 const layer=(tag,c)=>{const e=document.createElement(tag);e.className=c;film.append(e);return e};
-const V='?16',mk=night=>{const id=(night?'n':'')+set,S={id,loaded:{},want:false,stills:NAMES.map(()=>{const m=layer('img','fr');m.alt='';m.decoding='async';return m})};
+const V='?17',mk=night=>{const id=(night?'n':'')+set,S={id,loaded:{},want:false,stills:NAMES.map(()=>{const m=layer('img','fr');m.alt='';m.decoding='async';return m})};
   S.src=i=>S.stills[i].getAttribute('src')||(S.stills[i].src=`k/s${id}${NAMES[i]}.webp${V}`);return S};
 let day=mk(false),eve=mk(true),cur=root.classList.contains('nyx')?eve:day,stills=cur.stills,loaded=cur.loaded;cur.src(0);if(cur===eve){lamp.setAttribute('aria-pressed',true);root.classList.add('night')}stills[0].classList.add('on');
 let at=0,goal=0,next=0,play=null,landed=-1e4,ringT;
@@ -60,16 +60,17 @@ view.addEventListener('touchmove',e=>{const dy=y0-e.touches[0].clientY,dx=x0-e.t
 addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const sp=e.key===' '&&!e.target.closest('a,button,input,textarea,select'),d=['ArrowDown','PageDown'].includes(e.key)||sp&&!e.shiftKey?1:['ArrowUp','PageUp'].includes(e.key)||sp?-1:0;
   if(d&&mine(d)){e.preventDefault();if(!e.repeat)nudge(d)}});
 addEventListener('scroll',()=>{root.classList.toggle('in',goal>0||scrollY>8);const out=scrollY>innerHeight*.6;mark(out?-1:goal);if(out&&HASH.includes(location.hash))history.replaceState(0,'',location.pathname)},{passive:true});
+tour.querySelectorAll('.rooms button').forEach(b=>b.onclick=()=>go(+b.dataset.g));
 const go=i=>{scrollTo(0,0);next=0;if(play){play.v.pause();play=null}if(i===goal){show(stills[i]);at=i;panel(i)}else aim(i)};
 [document.querySelector('.top .logo'),...nav].forEach((e,i)=>e.onclick=v=>{v.preventDefault();if(i!==goal||scrollY)go(i);history.replaceState(0,'',e.hash)});
 // ---- νύχτα και παλμοί στην οπτική ίνα
 lamp.onclick=()=>{if(play)return;const n=!isNight();lamp.setAttribute('aria-pressed',n);cur=n?eve:day;stills=cur.stills;loaded=cur.loaded;load(cur);root.classList.toggle('nyx',n);try{localStorage.nyx=n?1:0}catch{}dispatchEvent(new Event('nyx'));film.classList.add('dusk');clearTimeout(lamp.t);lamp.t=setTimeout(()=>film.classList.remove('dusk'),1300);
   const g=goal;cur.src(g);stills[g].decode().catch(()=>{}).then(()=>{if(g===goal&&!play&&cur===(n?eve:day)){show(stills[g]);root.classList.toggle('night',n&&!goal)}})};
-// μικρή ζωή στο κτίριο: λαμπάκια στους servers, γράφημα στην αίθουσα, οθόνη στο κατάστημα (σημεία στην εικόνα των 1920 ή 810 px)
+// μικρή ζωή στο κτίριο: λαμπάκια στους servers, γράφημα στην αίθουσα (σημεία στην εικόνα των 1920 ή 810 px)
 const life=m=>{const k=2/3,r=(x,y,w,h,c,s)=>`<rect class="${c}" x="${(x*k).toFixed(1)}" y="${(y*k).toFixed(1)}" width="${(w*k).toFixed(1)}" height="${(h*k).toFixed(1)}" style="${s}"/>`,P=m?[253,284,317,349,382,414,447,480,512]:[986,1028,1072,1116,1161,1207,1252,1298,1341],top=m?1232:986,step=m?13:16;let o='',n=7;const rnd=()=>(n=n*73%997)/997;
   for(let i=0;i<8;i++)for(let j=0;j<4;j++)o+=r(P[i]+(m?7:10)+rnd()*(m?14:20),top+j*step+(P[i]-P[0])*.05,m?3:3.4,m?2.2:2.4,'led',`fill:${j%4===1&&i%3===0?'#ffa45c':'#7dffb8'};animation-duration:${(1.1+rnd()*2.6).toFixed(2)}s;animation-delay:-${(rnd()*3).toFixed(2)}s`);
   if(m)return o;[[1387,510],[1405.5,504],[1424,507],[1442.5,499],[1461,502],[1480,494],[1498.5,497],[1517,489.5],[1536,492]].forEach(([x,y],i)=>{const g=Math.min(8,y-486.5);o+=r(x,y-g,16.4,g+1,'bar',`fill:${i===7?'#ec8f52':'#1b7f83'};animation-delay:-${(i*.83%4.2).toFixed(2)}s`)});
-  [1561,1593,1625.5].forEach((x,i)=>o+=r(x-1,730+i*.6,30.5,21,'pick1',`animation-delay:${i*2}s`));return o};
+  return o};
 const pulse=()=>{const id=set;fetch(`k/${id}.json`).then(r=>r.json()).then(L=>{if(id!==set)return;$('.pulse',view)?.remove();const w=small?540:1280,h=small?1080:960,s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('preserveAspectRatio','xMidYMid slice');s.setAttribute('class','pulse');s.setAttribute('aria-hidden','true');s.innerHTML=L.map((l,i)=>`<path pathLength="100" style="animation-delay:${-i*.7}s" d="M${l.map(p=>(p[0]*w).toFixed(1)+' '+(p[1]*h).toFixed(1)).join('L')}"/>`).join('')+life(small);film.after(s)}).catch(()=>{})};pulse();
 // το παράθυρο έγινε στενό ή φαρδύ: παίρνουμε τις εικόνες της άλλης διάταξης, στον ίδιο χώρο
 mq.addEventListener('change',()=>{if(play){play.v.pause();play=null}next=0;at=goal;const old=[...film.children],n=cur===eve;day.dead=eve.dead=true;small=mq.matches;set=small?'m':'d';day=mk(false);eve=mk(true);cur=n?eve:day;stills=cur.stills;loaded=cur.loaded;const g=goal,S=cur;S.src(g);panel(g);pulse();
