@@ -59,4 +59,17 @@ f.noValidate=true;f.addEventListener('submit',e=>{const bad=Object.keys(ok).filt
 /* Οθόνη του CRM σε μεγάλο. Χωρίς JS ο σύνδεσμος ανοίγει την εικόνα */
 const zs=$$('.zo');if(zs.length&&window.HTMLDialogElement){const d=document.createElement('dialog');d.className='zd';d.innerHTML='<div><b></b><button type="button">Κλείσιμο</button></div><p tabindex="0" role="group"><img></p>';document.body.append(d);const im=$('img',d),t=$('b',d),q=$('p',d);$('button',d).onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('close',()=>document.documentElement.classList.remove('zdo'));
 zs.forEach(a=>a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const n='CRM, '+a.dataset.t;t.textContent=n;d.setAttribute('aria-label',n);q.setAttribute('aria-label',n);im.alt='Οθόνη του CRM, '+a.dataset.t+', με δοκιμαστικά στοιχεία';im.src=matchMedia('(max-width:860px)').matches?a.dataset.m:a.getAttribute('href');document.documentElement.classList.add('zdo');d.showModal();q.scrollTop=0})}
+
+/* Το δείγμα με το όνομα του επισκέπτη· μένει μόνο στον browser του, εκτός αν στείλει τη φόρμα */
+const nm=$('.nm');if(nm){const inp=$('#nmi'),bs=$$('.nmk button',nm),ns=$$('.n',nm),v=$('.nmv',nm);
+const fit=(t,w,max,ln)=>{const l=Math.max(...t.split(/\s+/).map(x=>x.length));return Math.max(3,Math.min(max,w/(l*.6),w*ln/(t.length*.64))).toFixed(2)};
+const up=()=>{const t=inp.value.trim().replace(/\s+/g,' ')||'Το όνομά σας';ns.forEach(e=>e.textContent=t);v.style.setProperty('--d',fit(t,54,9,2.6));v.style.setProperty('--p',fit(t,84,17,3));v.setAttribute('aria-label','Η αρχική σελίδα με το όνομα «'+t+'», σε υπολογιστή και κινητό')};inp.oninput=up;up();
+bs.forEach(b=>b.onclick=()=>{press(bs,b);nm.dataset.k=b.dataset.k;$$('.ntx p',nm).forEach(e=>e.textContent=b.dataset.p);$$('.ntx em',nm).forEach(e=>e.textContent=b.dataset.c)});
+inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){$$('img',nm).forEach(i=>i.loading='eager');o.disconnect()}},{rootMargin:'400px'}).observe(nm);
+$('.btn',nm).addEventListener('click',()=>{const c=$('#f [name=company]'),t=inp.value.trim();if(t&&c&&!c.value)c.value=t})}
+/* Μια παραγγελία, από τις δύο πλευρές */
+const od=$('.ord');if(od){const n=$('.orn',od),o1=$('.o1',od),o2=$('.o2',od),x=$('.nxt',od),buy=$('.buy',od),T=['','Ευχαριστούμε. Λάβαμε την παραγγελία σας.','Το δέμα σας είναι έτοιμο.','Το δέμα σας είναι στον δρόμο.'],B=['','Ετοίμασα το δέμα','Το πήρε η μεταφορική','Ξανά από την αρχή'];
+const go=s=>{od.dataset.s=s;n.textContent=T[s];x.textContent=B[s];o1.textContent=s?7:6;o2.textContent=s?7:8;[o1,o2].forEach(e=>e.classList.toggle('up',s===1))};
+buy.onclick=()=>{go(1);x.focus({preventScroll:true});if(innerWidth<=860)$('.ors',od).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})};x.onclick=()=>{const s=(+od.dataset.s+1)%4;go(s);if(!s){buy.focus({preventScroll:true});if(innerWidth<=860)$('.orc',od).scrollIntoView({block:'center'})}}}
 })();
