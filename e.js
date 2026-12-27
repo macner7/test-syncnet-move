@@ -60,9 +60,5 @@ f.noValidate=true;f.addEventListener('submit',e=>{const bad=Object.keys(ok).filt
 const zs=$$('.zo');if(zs.length&&window.HTMLDialogElement){const d=document.createElement('dialog');d.className='zd';d.innerHTML='<div><b></b><button type="button">Κλείσιμο</button></div><p tabindex="0" role="group"><img></p>';document.body.append(d);const im=$('img',d),t=$('b',d),q=$('p',d);$('button',d).onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('close',()=>document.documentElement.classList.remove('zdo'));
 zs.forEach(a=>a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const n='CRM, '+a.dataset.t;t.textContent=n;d.setAttribute('aria-label',n);q.setAttribute('aria-label',n);im.alt='Οθόνη του CRM, '+a.dataset.t+', με δοκιμαστικά στοιχεία';im.src=matchMedia('(max-width:860px)').matches?a.dataset.m:a.getAttribute('href');document.documentElement.classList.add('zdo');d.showModal();q.scrollTop=0})}
 
-// τα δείγματα παίζουν μέσα στη σελίδα
-const dk=$('.dok');if(dk){const sx=$('.dsx',dk),g=$('input',sx),f=()=>sx.style.setProperty('--v',g.value+'%');g.oninput=f;f();
-[['.dv','.dsw'],['.dk','.dhr']].forEach(([a,b])=>{const e=$(a,dk),bs=$$(b+' button',e),im=$$('img',e);bs.forEach((x,i)=>x.onclick=()=>{press(bs,x);im.forEach((m,j)=>m.classList.toggle('on',i===j));e.dataset.i=i})});
-new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){$$('.d2 img',dk).forEach(i=>i.loading='eager');o.disconnect()}},{rootMargin:'300px'}).observe(dk)}
 if(window.__l)lamp?.click();
 })();
