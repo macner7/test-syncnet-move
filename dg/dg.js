@@ -14,7 +14,8 @@ $$('form[data-ok]').forEach(f => f.onsubmit = e => { e.preventDefault(); const p
 /* e-shop */
 const bag = $('#bag');
 if (bag) {
-  const C = new Map(), n = $('[data-n]'), l = $('ul', bag), eur = x => x.toFixed(2).replace('.', ',') + ' €';
+  let C; try { C = new Map(JSON.parse(sessionStorage.pilos || '[]')) } catch { C = new Map }
+  const n = $('[data-n]'), l = $('ul', bag), eur = x => x.toFixed(2).replace('.', ',') + ' €';
   const draw = () => {
     let q = 0, t = 0; const rows = [];
     for (const [k, v] of C) {
@@ -22,6 +23,7 @@ if (bag) {
       rows.push(`<li><img src="${v.i}" alt=""><div><b>${k}</b><span>${eur(v.p)}</span></div><div class="q"><button data-d="-1" data-k="${k}" aria-label="Ένα λιγότερο: ${k}">−</button><i>${v.q}</i><button data-d="1" data-k="${k}" aria-label="Ένα ακόμα: ${k}">+</button></div></li>`);
     }
     l.innerHTML = rows.join(''); n.textContent = q; $('.none', bag).hidden = q > 0; $('.pay', bag).hidden = !q; $('.sum', bag).textContent = eur(t);
+    try { sessionStorage.pilos = JSON.stringify([...C]) } catch {}
   };
   $$('[data-add]').forEach(b => b.onclick = () => {
     const [k, p] = b.dataset.add.split('|'), v = C.get(k);
@@ -81,3 +83,24 @@ if (hr) { const bs = $$('button', hr), h = hr.parentElement; bs.forEach(b => b.o
 /* ιατρείο: η εικόνα ακολουθεί τη θεραπεία */
 const arc = $('.arc');
 if (arc) $$('.fro details').forEach((d, i) => d.addEventListener('toggle', () => { if (d.open) turn(arc, i) }));
+
+/* σελίδα προϊόντος: το χρώμα αλλάζει την πρώτη φωτογραφία */
+const bs2 = $$('.buy .sw button');
+if (bs2.length) {
+  const im = $('.gal img'), bt = $('.buy .bt'), o = im.getAttribute('src');
+  bs2.forEach((b, i) => b.onclick = () => { press(bs2, b); const t = b.dataset.t; im.src = i ? `dg/vaz-${i}-m.webp` : o; im.alt = 'Βάζο Αυλή, ' + t.toLowerCase(); $('.gal').scrollTo({ left: 0 }); bt.dataset.add = `Βάζο Αυλή, ${t.toLowerCase()}|64`; bt.dataset.img = i ? `dg/vaz-${i}-m.webp` : 'dg/ker-1.webp' });
+}
+
+/* καφέ: η αυλή νυχτώνει όταν τη φτάσεις */
+const av = $('.avli');
+if (av) { let t; new IntersectionObserver(([e]) => { clearTimeout(t); if (e.isIntersecting) t = setTimeout(() => av.classList.add('in'), 900); else if (!e.intersectionRatio) av.classList.remove('in') }, { threshold: [0, .55] }).observe(av) }
+
+/* ήρεμη κίνηση: παίζει μόνο όσο φαίνεται, σταματά με το κουμπί, δεν φορτώνει σε οικονομία δεδομένων */
+const cn = navigator.connection, calm = matchMedia('(prefers-reduced-motion:reduce)').matches || cn && (cn.saveData || /2g/.test(cn.effectiveType || ''));
+if (!calm) $$('video[data-mv]').forEach(v => {
+  const box = v.closest('section'), pz = $('.pz', box); let off = false, see = false;
+  const run = () => { if (off || !see) return v.pause(); if (!v.src) v.src = v.dataset.mv + (innerWidth <= 760 ? '-m' : '') + '.mp4?12'; v.play().then(() => { v.classList.add('go'); if (pz) pz.hidden = false }).catch(() => {}) };
+  const watch = () => new IntersectionObserver(([e]) => { see = e.isIntersecting; run() }, { threshold: .15 }).observe(v);
+  document.readyState === 'complete' ? watch() : addEventListener('load', watch);
+  if (pz) pz.onclick = () => { off = !off; pz.setAttribute('aria-pressed', off); pz.setAttribute('aria-label', off ? 'Συνέχεια κίνησης' : 'Παύση κίνησης'); run() };
+});
