@@ -213,3 +213,10 @@ html.crm:not(.in) .top{color:#fff}html.crm:not(.in) .top .c{background:#fff;colo
 @media(max-width:860px){.wtx{padding-bottom:26px}}
 .in .top{transition:background .12s,color .12s}
 @media(max-width:860px){.nyx .wimgs{margin-top:-40px}.nyx .wtabs{margin-top:-64px}}
+@media(min-width:600px) and (max-width:860px){.twin>div{grid-template-columns:1fr 1fr}}
+.th .lamp,.wf .lamp,.nyx .wf .lamp{background:none;padding:0}
+@media(min-width:861px){.edra{min-height:min(92vh,52vw)}.th.sale h1{font-size:clamp(2.6rem,4.8vw,6.4rem)}}
+@media(min-width:600px) and (max-width:700px){.tw h3{font-size:1.45rem}.tw p{font-size:1rem}.tw .btn{padding:0 14px;font-size:.98rem;white-space:nowrap}}
+@media(min-width:861px){.edra>div{width:min(100%,600px)}}
+html:not(.nyx) .mc .lamp svg:first-child{color:#ffc48f}html:not(.nyx) .mc .lamp svg:last-child{color:#1a1c1f}
+html:not(.nyx) .mc .lamp svg *{color:inherit}

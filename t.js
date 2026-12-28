@@ -20,7 +20,7 @@ const load=async S=>{if(S.want)return S.wake?.();S.want=true;if(calm||light)retu
 // το πρώτο βίντεο ξεκινάει μόλις φανεί το κτίριο, δεν περιμένει όλη τη σελίδα
 stills[0].decode().catch(()=>{}).then(()=>load(cur));
 const show=e=>{for(const f of film.children)f.classList.toggle('on',f===e)};
-const ring=()=>{card.classList.remove('ring');void card.offsetWidth;card.classList.add('ring')};$('#k').onclick=ring;
+const ring=()=>{card.classList.remove('ring');void card.offsetWidth;card.classList.add('ring')};
 const HASH=['#arxi','#it','#web','#tel'];
 const panel=i=>{if(i>=0&&(i||HASH.includes(location.hash)))history.replaceState(0,'',HASH[i]);secs.forEach((e,j)=>{e.classList.toggle('on',i===j);e.inert=i!==j});clearTimeout(ringT);card.classList.remove('ring');if(i===3)ringT=setTimeout(ring,700)};
 const mark=i=>nav.forEach((e,j)=>j+1===i?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));const spot=i=>dots.forEach((e,j)=>j===i?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));dots.forEach((e,i)=>e.onclick=()=>{if(i!==goal)go(i)});
