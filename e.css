@@ -223,3 +223,8 @@ html:not(.nyx) .mc .lamp svg *{color:inherit}
 /* Wi-Fi στο σπίτι */
 .own2.dia{background:#df7f4b;color:var(--ink)}.nyx .own2.dia{background:#041a2a;color:#fff}.dia h2{font-size:clamp(2.6rem,5.1vw,6.6rem)}.own2.dia>div{width:min(38vw,800px)}
 @media(max-width:860px){.own2.dia>div{width:auto}.own2.dia>div{padding-top:88px}}
+
+/* τρεις εικόνες στη θέση της λίστας */
+.trio{background:#f4efe7;padding:clamp(80px,9vw,150px) var(--pad)}.trio h2{margin-bottom:clamp(30px,3.6vw,58px)}.trio ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,36px)}.trio li,.trio a{display:flex;flex-direction:column;border:0;padding:0;margin:0}.trio li::before{content:none}.trio a{flex:1;text-decoration:none;color:inherit}.trio img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:24px;transition:scale .5s cubic-bezier(.2,.8,.2,1)}.trio a:hover img{scale:1.015}.trio h3{margin:22px 0 10px;font-size:clamp(1.4rem,2vw,2.3rem);letter-spacing:-.034em;line-height:1.08}.trio p{max-width:27em}.trio b{display:inline-block;margin-top:14px;text-decoration:underline;text-decoration-color:var(--or);text-decoration-thickness:3px;text-underline-offset:8px}.nyx .trio{background:#0a1c25;color:#fff}.nyx .trio img{filter:brightness(.8)}.tilefona .trio{background:#fff}.nyx.tilefona .trio{background:#0f2b37}
+@media(max-width:860px){.trio{padding-block:70px}.trio ul{grid-template-columns:1fr;gap:26px}.trio li:not(:has(a)),.trio a{display:grid;grid-template-columns:min(34vw,260px) 1fr;gap:18px;align-items:start}.trio img{border-radius:18px}.trio h3{margin:2px 0 6px;font-size:1.35rem}.trio b{margin-top:10px}.ith>picture img{min-height:340px}}
+@media(prefers-reduced-motion:reduce){.trio img{transition:none}}
