@@ -58,3 +58,7 @@ p,li{text-wrap:pretty}
 .rooms .z-it{fill-opacity:.11}
 @media(min-width:520px) and (max-width:860px) and (min-height:501px){.rooms .rm-it{margin-left:clamp(96px,19vw,160px)}}
 @media(max-width:860px) and (max-height:770px){.js .p ul{display:none}}
+
+/* χαμηλές και φαρδιές οθόνες: το κτίριο κατεβαίνει όσο χρειάζεται για να μη μπλέκει η ταμπέλα του με το μενού */
+@media(min-width:861px){.view{--dn:clamp(0px,70px + 21vw - 50vh,80px)}.js .film,.js .pulse{height:calc(100% + 2*var(--dn))}.js .rooms{top:calc(50% + var(--dn))}}
+@media(min-width:861px) and (max-height:760px){.js .win{max-height:22vh;margin-bottom:20px}.js .p>div{padding-block:22px}}
