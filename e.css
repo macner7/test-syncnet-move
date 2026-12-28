@@ -220,3 +220,7 @@ html.crm:not(.in) .top{color:#fff}html.crm:not(.in) .top .c{background:#fff;colo
 @media(min-width:861px){.edra>div{width:min(100%,600px)}}
 html:not(.nyx) .mc .lamp svg:first-child{color:#ffc48f}html:not(.nyx) .mc .lamp svg:last-child{color:#1a1c1f}
 html:not(.nyx) .mc .lamp svg *{color:inherit}
+/* σπίτι και Ερμιονίδα */
+.th.er{background:#23666d}.nyx .th.er{background:#04101f}.th.er>picture img{object-position:100% 60%}.th.er h1{font-size:clamp(2.5rem,4.4vw,5.8rem)}html.ermionida:not(.in) .top{color:#fff}html.ermionida:not(.in) .top .c{background:#fff;color:var(--ink)}html.ermionida .top.open{color:var(--ink)}html.ermionida.nyx .top.open{color:#fff}html.ermionida:not(.in) .top.open .c{background:var(--ink);color:#fff}html.ermionida.nyx:not(.in) .top.open .c{background:#fff;color:var(--ink)}.th.er>div{width:min(46vw,900px)}
+.own2.dia{background:#df7f4b;color:var(--ink)}.nyx .own2.dia{background:#041a2a;color:#fff}.dia h2{font-size:clamp(2.6rem,5.1vw,6.6rem)}.own2.dia>div{width:min(38vw,800px)}.dia .lnk{display:inline-flex;align-items:center;margin:14px 0 0}
+@media(max-width:860px){.th.er>div,.own2.dia>div{width:auto}.th.er h1{font-size:min(11.6vw,3.7rem)}.th.er>picture img{aspect-ratio:4/5}.th.er>picture{margin-top:-84px}.own2.dia>div{padding-top:88px}}
