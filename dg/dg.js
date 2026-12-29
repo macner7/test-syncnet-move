@@ -11,35 +11,79 @@ const press = (bs, b) => bs.forEach(x => x.setAttribute('aria-pressed', x === b)
 /* φόρμα δείγματος, δεν στέλνει */
 $$('form[data-ok]').forEach(f => f.onsubmit = e => { e.preventDefault(); const p = document.createElement('p'); p.className = 'ok'; p.tabIndex = -1; p.textContent = f.dataset.ok; f.replaceWith(p); p.focus() });
 
-/* e-shop */
+/* e-shop: καλάθι με απόθεμα, κουπόνι και μεταφορικά, ταμείο, αναζήτηση, αγαπημένα, φίλτρα. Τίποτα δεν στέλνεται πουθενά. */
 const bag = $('#bag');
 if (bag) {
-  let C; try { C = new Map(JSON.parse(sessionStorage.pilos || '[]')) } catch { C = new Map }
-  const n = $('[data-n]'), l = $('ul', bag), eur = x => x.toFixed(2).replace('.', ',') + ' €';
+  const get = (k, d) => { try { return JSON.parse(sessionStorage[k]) } catch { return d } }, put = (k, v) => { try { sessionStorage[k] = JSON.stringify(v) } catch {} };
+  const C = new Map(get('pilos', [])), stock = JSON.parse(bag.dataset.st), base = k => k.split(',')[0], left = k => stock[base(k)] - [...C].reduce((a, [x, v]) => a + (base(x) === base(k) ? v.q : 0), 0);
+  const n = $('[data-n]'), l = $('.v1 ul', bag), h = $('#bagh'), cup = $('.cup', bag), free = $('.free', bag), pay = $('.pay', bag), nx = $('.nx', bag), v2 = $('.v2', bag), LIM = 100;
+  const eur = x => (x % 1 ? x.toFixed(2).replace('.', ',') : x) + ' €';
+  let step = 1, off = get('pilosc', 0), tot = 0;
   const draw = () => {
     let q = 0, t = 0; const rows = [];
     for (const [k, v] of C) {
-      q += v.q; t += v.q * v.p;
-      rows.push(`<li><img src="${v.i}" alt=""><div><b>${k}</b><span>${eur(v.p)}</span></div><div class="q"><button data-d="-1" data-k="${k}" aria-label="Ένα λιγότερο: ${k}">−</button><i>${v.q}</i><button data-d="1" data-k="${k}" aria-label="Ένα ακόμα: ${k}">+</button></div></li>`);
+      q += v.q; t += v.q * v.p; const r = left(k);
+      rows.push(`<li><img src="${v.i}" alt=""><div><b>${k}</b><span>${eur(v.p)}</span>${r ? '' : '<small>Δεν υπάρχει άλλο</small>'}</div><div class="q"><button data-d="-1" data-k="${k}" aria-label="Ένα λιγότερο: ${k}">−</button><i>${v.q}</i><button data-d="1" data-k="${k}" ${r ? '' : 'disabled '}aria-label="Ένα ακόμα: ${k}">+</button></div></li>`);
     }
-    l.innerHTML = rows.join(''); n.textContent = q; $('.none', bag).hidden = q > 0; $('.pay', bag).hidden = !q; $('.sum', bag).textContent = eur(t);
-    try { sessionStorage.pilos = JSON.stringify([...C]) } catch {}
+    if (!q && step === 2) step = 1;
+    const cut = off ? Math.round(t * 10) / 100 : 0, net = t - cut, d = +v2.elements.d.value, ship = net >= LIM ? 0 : d, cod = step === 2 && v2.elements.m.value === 'Αντικαταβολή' ? 2 : 0;
+    tot = net + ship + cod; l.innerHTML = rows.join(''); n.textContent = q;
+    $('.v1', bag).hidden = step !== 1; v2.hidden = step !== 2; $('.v3', bag).hidden = step !== 3; $('.bk', bag).hidden = step !== 2;
+    h.textContent = ['', 'Καλάθι', 'Ταμείο', 'Ευχαριστούμε!'][step];
+    $('.none', bag).hidden = q > 0; cup.hidden = free.hidden = !q; pay.hidden = !q || step === 3; $('small', pay).hidden = step !== 2;
+    $('p', free).textContent = net >= LIM ? 'Τα μεταφορικά είναι δωρεάν.' : `Ακόμα ${eur(LIM - net)} για δωρεάν μεταφορικά`; free.classList.toggle('ok', net >= LIM); $('i', free).style.transform = `scaleX(${Math.min(1, net / LIM)})`;
+    $('dl', pay).innerHTML = [['Προϊόντα', eur(t)], cut && ['ΠΗΛΟΣ10', '−' + eur(cut)], ['Μεταφορικά', ship ? eur(ship) : 'Δωρεάν'], cod && ['Αντικαταβολή', eur(cod)]].filter(Boolean).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+    $('.sum', bag).textContent = eur(tot); nx.textContent = step === 2 ? 'Ολοκλήρωση παραγγελίας' : 'Συνέχεια στο ταμείο';
+    put('pilos', [...C]); put('pilosc', off);
   };
+  const go = x => { step = x; draw(); bag.scrollTop = 0; h.focus() };
   $$('[data-add]').forEach(b => b.onclick = () => {
-    const [k, p] = b.dataset.add.split('|'), v = C.get(k);
-    v ? v.q++ : C.set(k, { q: 1, p: +p, i: b.dataset.img || $('img', b.closest('li')).getAttribute('src') }); draw(); bag.showModal();
+    const [k, p] = b.dataset.add.split('|'), v = C.get(k); step = 1;
+    if (left(k) > 0) v ? v.q++ : C.set(k, { q: 1, p: +p, i: b.dataset.img || $('img', b.closest('li')).getAttribute('src') });
+    draw(); bag.showModal();
   });
+  $$('[data-nt]').forEach(b => b.onclick = () => { b.textContent = 'Θα σας γράψουμε'; b.disabled = true });
   l.onclick = e => {
     const b = e.target.closest('[data-k]'); if (!b) return;
     const { k, d } = b.dataset, v = C.get(k); v.q += +d; if (v.q < 1) C.delete(k); draw();
-    ($$('[data-k]', l).find(x => x.dataset.k === k && x.dataset.d === d) || $('.x', bag)).focus();
+    ($$('[data-k]:not(:disabled)', l).find(x => x.dataset.k === k && x.dataset.d === d) || $$('[data-k]', l).find(x => x.dataset.k === k) || $('.x', bag)).focus();
   };
-  $$('[data-open]').forEach(b => b.onclick = () => bag.showModal());
-  $('.x', bag).onclick = () => bag.close(); bag.onclick = e => e.target === bag && bag.close();
-  $('.pay button', bag).onclick = () => { $('.pay small', bag).textContent = 'Εδώ θα συνέχιζε η πληρωμή. Αυτό είναι δείγμα.' };
-  const fs = $$('.fil button');
-  fs.forEach(b => b.onclick = () => { press(fs, b); $$('.prod li').forEach(p => p.hidden = !!b.dataset.f && p.dataset.c !== b.dataset.f) });
-  draw();
+  const cm = $('p', cup), okc = () => { cm.className = 'ok'; cm.textContent = 'Έκπτωση 10% σε όλο το καλάθι.' }; if (off) okc();
+  const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ').trim();
+  cup.onsubmit = e => { e.preventDefault(); if (flat(cup.elements.c.value) === flat('ΠΗΛΟΣ10')) { off = 1; okc() } else { off = 0; cm.className = ''; cm.textContent = 'Δεν ισχύει αυτός ο κωδικός. Δοκιμάστε το ΠΗΛΟΣ10' } draw() };
+  v2.onchange = e => { $('.tim', v2).hidden = !$('[data-tim]', v2).checked; draw(); if (e.target.checked && e.target.matches('[data-tim]')) bag.scrollTop = 9e4 }; v2.onsubmit = e => e.preventDefault();
+  nx.onclick = () => {
+    if (step === 1) return go(2);
+    const D = v2.elements.d.value, m = v2.elements.m.value, w = eur(tot);
+    $('.v3 ol', bag).innerHTML = ['Λάβαμε την παραγγελία', 'Τη συσκευάζουμε', ...(D === '0' ? ['Σας περιμένει στο κατάστημα'] : ['Στον δρόμο', D === '4' ? 'Στην πόρτα σας' : 'Στη θυρίδα'])].map((x, i) => `<li${i ? '' : ' class="on"'}>${x}</li>`).join('');
+    $('.dl', bag).textContent = `${w}, ${m}. Είναι δείγμα, δεν έγινε αγορά ούτε στάλθηκε email.`; C.clear(); off = 0; cm.className = ''; cm.textContent = 'Δοκιμάστε το ΠΗΛΟΣ10'; cup.reset(); go(3);
+  };
+  $('.bk', bag).onclick = () => go(1); $('.end', bag).onclick = () => bag.close();
+  $$('[data-open]').forEach(b => b.onclick = () => { step = 1; draw(); bag.showModal() });
+
+  /* αναζήτηση και αγαπημένα: η ίδια λίστα */
+  const find = $('#find'), inp = $('input', find), li = $$('li', find), no = $('.no', find), F = new Set(get('pilosf', []));
+  const list = (ok, none) => { let c = 0; li.forEach(x => { const y = ok(x); x.hidden = !y; c += y }); no.hidden = !!c; no.textContent = none; $('.res', find).textContent = c === 1 ? '1 προϊόν' : c + ' προϊόντα' };
+  const look = () => { const w = flat(inp.value).split(/\s+/); list(x => w.every(y => flat(x.dataset.w).split(/[\s,]+/).some(z => z.startsWith(y))), `Δεν βρήκαμε «${inp.value.trim()}». Δοκιμάστε «βάζο» ή «δώρο».`) };
+  const show = f => { $('h2', find).textContent = f ? 'Αγαπημένα' : 'Αναζήτηση'; $('.q1', find).hidden = $('.sug', find).hidden = f; if (f) list(x => F.has(x.dataset.k), 'Πατήστε την καρδιά σε όποιο προϊόν σας αρέσει και θα το βρείτε εδώ.'); else { inp.value = ''; look() } find.showModal(); f || inp.focus() };
+  inp.oninput = look; $$('.sug button', find).forEach(b => b.onclick = () => { inp.value = b.textContent; look() });
+  $('[data-find]').onclick = () => show(false); $('[data-favs]').onclick = () => show(true);
+  const hearts = () => { $$('[data-fav]').forEach(b => b.setAttribute('aria-pressed', F.has(b.dataset.fav))); const c = $('[data-fn]'); c.textContent = F.size; c.hidden = !F.size; put('pilosf', [...F]) };
+  $$('[data-fav]').forEach(b => b.onclick = () => { const k = b.dataset.fav; F.has(k) ? F.delete(k) : F.add(k); hearts() });
+  [bag, find].forEach(d => { $('.x', d).onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close() } });
+
+  /* κατηγορία, διαθέσιμα, ταξινόμηση */
+  const grid = $('#syllogi .prod');
+  if (grid) {
+    const fs = $$('.fil button'), all = $$('li', grid), av = $('[data-av]'), so = $('[data-sort]'); let f = '';
+    const sift = () => {
+      let c = 0; all.forEach(p => { const y = (!f || p.dataset.c === f) && (!av.checked || p.dataset.st !== '0'); p.hidden = !y; c += y; p.classList.add('in') });
+      [...all].sort((a, b) => so.value * (a.dataset.p - b.dataset.p)).forEach(p => grid.append(p)); $('.noth').hidden = c > 0;
+    };
+    fs.forEach(b => b.onclick = () => { press(fs, b); f = b.dataset.f; sift() }); av.onchange = so.onchange = sift;
+    if (av.checked || so.value) sift();
+  }
+  hearts(); draw();
 }
 
 /* ιατρείο: ραντεβού */
