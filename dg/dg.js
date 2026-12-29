@@ -1,3 +1,4 @@
+const VER = new URL(document.currentScript.src).search;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' });
 $$('[data-r]').forEach(e => io.observe(e));
@@ -16,6 +17,7 @@ const bag = $('#bag');
 if (bag) {
   const get = (k, d) => { try { return JSON.parse(sessionStorage[k]) } catch { return d } }, put = (k, v) => { try { sessionStorage[k] = JSON.stringify(v) } catch {} };
   const C = new Map(get('pilos', [])), stock = JSON.parse(bag.dataset.st), base = k => k.split(',')[0], left = k => stock[base(k)] - [...C].reduce((a, [x, v]) => a + (base(x) === base(k) ? v.q : 0), 0);
+  for (const k of C.keys()) if (!stock[base(k)]) C.delete(k);
   const n = $('[data-n]'), l = $('.v1 ul', bag), h = $('#bagh'), cup = $('.cup', bag), free = $('.free', bag), pay = $('.pay', bag), nx = $('.nx', bag), v2 = $('.v2', bag), LIM = 100;
   const eur = x => (x % 1 ? x.toFixed(2).replace('.', ',') : x) + ' €';
   let step = 1, off = get('pilosc', 0), tot = 0;
@@ -120,7 +122,7 @@ const turn = (box, i) => $$(':scope > .cover', box).forEach((c, j) => c.classLis
 const vaf = $('.vaf');
 if (vaf) {
   const bs = $$('.sw button', vaf), bt = $('.bt', vaf);
-  bs.forEach((b, i) => b.onclick = () => { press(bs, b); turn(vaf, i); vaf.dataset.i = i; const t = b.dataset.t; $('p', vaf).textContent = t + ', 64 €'; bt.dataset.add = `Βάζο Αυλή, ${t.toLowerCase()}|64`; bt.dataset.img = `dg/vaz-${i}-m.webp` });
+  bs.forEach((b, i) => b.onclick = () => { press(bs, b); turn(vaf, i); vaf.dataset.i = i; const t = b.dataset.t; $('p', vaf).textContent = t + ', 64 €'; bt.dataset.add = `Βάζο για κλαδιά, ${t.toLowerCase()}|64`; bt.dataset.img = `dg/vaz-${i}-m.webp${VER}` });
 }
 const hr = $('.hr');
 if (hr) { const bs = $$('button', hr), h = hr.parentElement; bs.forEach(b => b.onclick = () => { press(bs, b); turn(h, +b.dataset.i); $('p', h).textContent = b.dataset.t }) }
@@ -132,7 +134,7 @@ if (arc) $$('.fro details').forEach((d, i) => d.addEventListener('toggle', () =>
 const bs2 = $$('.buy .sw button');
 if (bs2.length) {
   const im = $('.gal img'), bt = $('.buy .bt'), o = im.getAttribute('src');
-  bs2.forEach((b, i) => b.onclick = () => { press(bs2, b); const t = b.dataset.t; im.src = i ? `dg/vaz-${i}-m.webp` : o; im.alt = 'Βάζο Αυλή, ' + t.toLowerCase(); $('.gal').scrollTo({ left: 0 }); bt.dataset.add = `Βάζο Αυλή, ${t.toLowerCase()}|64`; bt.dataset.img = i ? `dg/vaz-${i}-m.webp` : 'dg/ker-1.webp' });
+  bs2.forEach((b, i) => b.onclick = () => { press(bs2, b); const t = b.dataset.t; im.src = i ? `dg/vaz-${i}-m.webp${VER}` : o; im.alt = 'Βάζο για κλαδιά, ' + t.toLowerCase(); $('.gal').scrollTo({ left: 0 }); bt.dataset.add = `Βάζο για κλαδιά, ${t.toLowerCase()}|64`; bt.dataset.img = i ? `dg/vaz-${i}-m.webp${VER}` : 'dg/ker-1.webp' + VER });
 }
 
 /* καφέ: η αυλή νυχτώνει όταν τη φτάσεις */
