@@ -122,7 +122,7 @@ const turn = (box, i) => $$(':scope > .cover', box).forEach((c, j) => c.classLis
 const vaf = $('.vaf');
 if (vaf) {
   const bs = $$('.sw button', vaf), bt = $('.bt', vaf);
-  bs.forEach((b, i) => b.onclick = () => { press(bs, b); turn(vaf, i); vaf.dataset.i = i; const t = b.dataset.t; $('p', vaf).textContent = t + ', 64 €'; bt.dataset.add = `Βάζο για κλαδιά, ${t.toLowerCase()}|64`; bt.dataset.img = `dg/vaz-${i}-m.webp${VER}` });
+  bs.forEach((b, i) => b.onclick = () => { press(bs, b); turn(vaf, i); vaf.dataset.i = i; const t = b.dataset.t; $('p', vaf).textContent = t + ', 64 €'; bt.dataset.add = `Βάζο για λουλούδια, ${t.toLowerCase()}|64`; bt.dataset.img = `dg/vaz-${i}-m.webp${VER}` });
 }
 const hr = $('.hr');
 if (hr) { const bs = $$('button', hr), h = hr.parentElement; bs.forEach(b => b.onclick = () => { press(bs, b); turn(h, +b.dataset.i); $('p', h).textContent = b.dataset.t }) }
@@ -134,7 +134,7 @@ if (arc) $$('.fro details').forEach((d, i) => d.addEventListener('toggle', () =>
 const bs2 = $$('.buy .sw button');
 if (bs2.length) {
   const im = $('.gal img'), bt = $('.buy .bt'), o = im.getAttribute('src');
-  bs2.forEach((b, i) => b.onclick = () => { press(bs2, b); const t = b.dataset.t; im.src = i ? `dg/vaz-${i}-m.webp${VER}` : o; im.alt = 'Βάζο για κλαδιά, ' + t.toLowerCase(); $('.gal').scrollTo({ left: 0 }); bt.dataset.add = `Βάζο για κλαδιά, ${t.toLowerCase()}|64`; bt.dataset.img = i ? `dg/vaz-${i}-m.webp${VER}` : 'dg/ker-1.webp' + VER });
+  bs2.forEach((b, i) => b.onclick = () => { press(bs2, b); const t = b.dataset.t; im.src = i ? `dg/vaz-${i}-m.webp${VER}` : o; im.alt = 'Βάζο για λουλούδια, ' + t.toLowerCase(); $('.gal').scrollTo({ left: 0 }); bt.dataset.add = `Βάζο για λουλούδια, ${t.toLowerCase()}|64`; bt.dataset.img = i ? `dg/vaz-${i}-m.webp${VER}` : 'dg/ker-1.webp' + VER });
 }
 
 /* καφέ: η αυλή νυχτώνει όταν τη φτάσεις */
