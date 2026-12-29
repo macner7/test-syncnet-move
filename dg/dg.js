@@ -102,12 +102,20 @@ if (book) {
   };
   dd.innerHTML = days.map((d, i) => `<button type="button" aria-pressed="${!i}"><small>${D[d.getDay()]}</small><b>${d.getDate()}</b></button>`).join('');
   const b = $$('button', dd); b.forEach((x, i) => x.onclick = () => { press(b, x); times(i) }); times(0);
-  go.onclick = () => { done.textContent = `${D[day.getDay()]} ${day.getDate()} ${M[day.getMonth()]}, ${tm}. Σε κανονικό site, εδώ θα παίρνατε επιβεβαίωση στο κινητό.`; done.hidden = false };
+  go.onclick = () => { done.innerHTML = `${D[day.getDay()]} ${day.getDate()} ${M[day.getMonth()]}, ${tm}. Είναι δείγμα, δεν κλείστηκε ραντεβού. Σε κανονικό site, μία μέρα πριν θα παίρνατε αυτό το μήνυμα:<b>Γαλήνη: Σας περιμένουμε αύριο στις ${tm}. Δεν μπορείτε; Αλλάξτε ώρα.</b>`; done.hidden = false };
 }
 
 /* καφέ: κατάλογος πάνω στη φωτογραφία, ώρες */
 const spots = $$('.spot');
 spots.forEach(b => b.onclick = () => { const o = b.getAttribute('aria-expanded') !== 'true'; spots.forEach(x => x.setAttribute('aria-expanded', x === b && o)) });
+/* καφέ: το QR ανοίγει τον κατάλογο· με σκανάρισμα (#menou) ανοίγει μόνος του */
+const mn = $('#menou');
+if (mn) {
+  const op = () => { mn.open || mn.showModal(); mn.scrollTop = 0; $('h2', mn).focus() };
+  $('.qrc').onclick = op; $('.x', mn).onclick = () => mn.close(); mn.onclick = e => { if (e.target === mn) mn.close() };
+  mn.onclose = () => { if (location.hash === '#menou') history.replaceState(null, '', location.pathname) };
+  const h = () => { if (location.hash === '#menou') op() }; h(); addEventListener('hashchange', h);
+}
 const now = $('[data-now]');
 if (now) {
   const t = new Date, we = d => d % 6 === 0, x = t.getHours() + t.getMinutes() / 60, [a, z] = we(t.getDay()) ? [9, 19] : [7.5, 18], op = d => we(d) ? '9:00' : '7:30';
