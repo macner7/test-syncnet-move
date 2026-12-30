@@ -19,7 +19,7 @@ if (bag) {
   const C = new Map(get('pilos', [])), stock = JSON.parse(bag.dataset.st), base = k => k.split(',')[0], left = k => stock[base(k)] - [...C].reduce((a, [x, v]) => a + (base(x) === base(k) ? v.q : 0), 0);
   for (const k of C.keys()) if (!stock[base(k)]) C.delete(k);
   const n = $('[data-n]'), l = $('.v1 ul', bag), h = $('#bagh'), cup = $('.cup', bag), free = $('.free', bag), pay = $('.pay', bag), nx = $('.nx', bag), v2 = $('.v2', bag), LIM = 100;
-  const eur = x => (x % 1 ? x.toFixed(2).replace('.', ',') : x) + ' €';
+  const eur = x => (x % 1 ? x.toFixed(2).replace('.', ',') : x) + ' €';
   let step = 1, off = get('pilosc', 0), tot = 0;
   const draw = () => {
     let q = 0, t = 0; const rows = [];
@@ -130,7 +130,7 @@ const turn = (box, i) => $$(':scope > .cover', box).forEach((c, j) => c.classLis
 const vaf = $('.vaf');
 if (vaf) {
   const bs = $$('.sw button', vaf), bt = $('.bt', vaf);
-  bs.forEach((b, i) => b.onclick = () => { press(bs, b); turn(vaf, i); vaf.dataset.i = i; const t = b.dataset.t; $('p', vaf).textContent = t + ', 64 €'; bt.dataset.add = `Βάζο για λουλούδια, ${t.toLowerCase()}|64`; bt.dataset.img = `dg/vaz-${i}-m.webp${VER}` });
+  bs.forEach((b, i) => b.onclick = () => { press(bs, b); turn(vaf, i); vaf.dataset.i = i; const t = b.dataset.t; $('p', vaf).textContent = t + ', 64 €'; bt.dataset.add = `Βάζο για λουλούδια, ${t.toLowerCase()}|64`; bt.dataset.img = `dg/vaz-${i}-m.webp${VER}` });
 }
 const hr = $('.hr');
 if (hr) { const bs = $$('button', hr), h = hr.parentElement; bs.forEach(b => b.onclick = () => { press(bs, b); turn(h, +b.dataset.i); $('p', h).textContent = b.dataset.t }) }

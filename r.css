@@ -114,3 +114,6 @@ footer{position:relative;overflow:hidden}footer>*{position:relative}footer::afte
 @media(min-width:600px) and (max-width:860px){.twin>div{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.js .say .lamp,.night .say .lamp{background:none;padding:0}}
 @media(min-width:600px) and (max-width:700px){.tw h3{font-size:1.45rem}.tw p{font-size:1rem}.tw .btn{padding:0 14px;font-size:.98rem;white-space:nowrap}}
+
+@media(min-width:861px){.tw{max-height:1250px}.twin>*{max-width:2560px;margin-inline:auto}}
+@media(min-width:1600px){.how picture img{height:min(42vh,34vw);object-position:50% 38%}}
