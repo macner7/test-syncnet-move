@@ -46,11 +46,11 @@ footer{background:var(--ink);color:#fff;padding:clamp(60px,6vw,110px) var(--pad)
 @media(max-width:860px){.js .pn.on{display:flex;flex-direction:column}.pn .btn{position:static;order:-1;translate:none;margin:0 auto 22px}.hd>.lnk{margin:-6px 0 10px}.pay .lnk{grid-column:1}.con picture img{height:52vw}footer nav{grid-template-columns:1fr 1fr;gap:26px 18px;padding-bottom:34px}footer nav a{font-size:1rem;line-height:1.25}footer h3{font-size:1.15rem}.wh{margin:18px 0 32px}.meta ol{margin:12px 0 14px;gap:8px}}
 @media(max-width:360px){footer nav{grid-template-columns:1fr}}
 /* κοντές οθόνες κινητού: το κτίριο κατεβαίνει λίγο, να μην το ακουμπάει το κουμπί */
-@media(max-width:860px) and (min-aspect-ratio:1/2){.film,.pulse{height:min(200vw,100% + 48px)}.js .say .lamp{background:#f4efe7e6;border-radius:26px;padding:0 18px 0 8px;left:12px}.night .say .lamp{background:#04222de6}}
+@media(max-width:760px) and (min-aspect-ratio:1/2),(max-width:860px) and (min-aspect-ratio:1/2) and (max-aspect-ratio:799/1000),(max-width:860px) and (min-aspect-ratio:1/2) and (max-height:599px){.film,.pulse{height:min(200vw,100% + 48px)}.js .say .lamp{background:#f4efe7e6;border-radius:26px;padding:0 18px 0 8px;left:12px}.night .say .lamp{background:#04222de6}}
 /* κινητό: το κείμενο στη μέση, ανάμεσα στο μενού και την ταμπέλα του κτιρίου */
-@media(max-width:860px){.js .say>div{--roof:calc(50svh - 8vw + 24px);top:66px;height:calc(var(--roof) - 66px);display:flex;flex-direction:column;align-items:flex-start;justify-content:safe center}}
-@media(max-width:860px) and (max-aspect-ratio:1/2){.js .say>div{--roof:46svh}}
-@media(max-width:860px) and (min-height:800px){.js .say p{font-size:1.15rem;margin:16px 0 24px}}
+@media(max-width:760px),(max-width:860px) and (max-aspect-ratio:799/1000),(max-width:860px) and (max-height:599px){.js .say>div{--roof:calc(50svh - 8vw + 24px);top:66px;height:calc(var(--roof) - 66px);display:flex;flex-direction:column;align-items:flex-start;justify-content:safe center}}
+@media(max-width:760px) and (max-aspect-ratio:1/2),(max-width:860px) and (max-aspect-ratio:1/2) and (max-aspect-ratio:799/1000),(max-width:860px) and (max-aspect-ratio:1/2) and (max-height:599px){.js .say>div{--roof:46svh}}
+@media(max-width:760px) and (min-height:800px),(max-width:860px) and (min-height:800px) and (max-aspect-ratio:799/1000),(max-width:860px) and (min-height:800px) and (max-height:599px){.js .say p{font-size:1.15rem;margin:16px 0 24px}}
 /* μαλακό πέρασμα όσο δεν έχει έρθει το βίντεο */
 .film.soft img.fr{transition:opacity .6s,scale 1s cubic-bezier(.2,.7,.2,1)}.film.soft img.fr:not(.on){scale:1.09;transition-delay:.6s,0s}
 /* κινητό: πιο κοντή φόρμα και τέλος σελίδας */
@@ -112,9 +112,13 @@ footer{position:relative;overflow:hidden}footer>*{position:relative}footer::afte
 @media(prefers-reduced-motion:reduce){.top.open .g::before,.top.open nav .g>a,.top.open .gx{transition:none}}
 @media(max-width:350px){.top.open nav:not(:has(.gx[aria-expanded=true])){--h:clamp(88px,calc((100dvh - 166px)/3),116px)}}
 @media(min-width:600px) and (max-width:860px){.twin>div{grid-template-columns:1fr 1fr}}
-@media(max-width:860px){.js .say .lamp,.night .say .lamp{background:none;padding:0}}
+@media(max-width:760px),(max-width:860px) and (max-aspect-ratio:799/1000),(max-width:860px) and (max-height:599px){.js .say .lamp,.night .say .lamp{background:none;padding:0}}
 @media(min-width:600px) and (max-width:700px){.tw h3{font-size:1.45rem}.tw p{font-size:1rem}.tw .btn{padding:0 14px;font-size:.98rem;white-space:nowrap}}
 
 @media(min-width:861px){.tw{max-height:1250px}.twin>*{max-width:2560px;margin-inline:auto}}
 @media(min-width:1600px){.how picture img{height:min(42vh,34vw);object-position:50% 38%}}
 @media(max-width:860px){.js .mob{height:calc(min(74vw,320px)*2.13)}}
+
+/* μισό παράθυρο υπολογιστή: τίτλος πάνω από το κτίριο, κουμπί κάτω δεξιά */
+@media(min-width:761px) and (max-width:860px) and (min-aspect-ratio:4/5) and (min-height:600px){.view{--dn:28px!important;--sx:clamp(0px,66.6svh + 36px - 50vw,68px)}.js .film,.js .pulse{left:calc(-2*var(--sx));width:calc(100% + 2*var(--sx))}.js .rooms{left:calc(50% - var(--sx))}.js .say>div{inset:72px var(--pad) 22px;width:auto;translate:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;height:auto;pointer-events:none}.js .say>div a{pointer-events:auto}.js .say h1{font-size:clamp(1.9rem,4.9vw,2.6rem);line-height:1.1}.js .say h1 span{display:inline}.js .say p{max-width:none;margin:8px 0 0;font-size:clamp(.95rem,2.05vw,1.0625rem);line-height:1.35}.js .say .btn{margin:auto 0 0 auto}.js .say .lnk{display:none}}
+@media(min-width:761px) and (max-width:860px) and (min-aspect-ratio:4/5) and (min-height:600px) and (max-height:680px){.js .say p{display:none}}
