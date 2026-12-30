@@ -12,11 +12,12 @@ const V='?17',mk=night=>{const id=(night?'n':'')+set,S={id,loaded:{},want:false,
 let day=mk(false),eve=mk(true),cur=root.classList.contains('nyx')?eve:day,stills=cur.stills,loaded=cur.loaded;cur.src(0);if(cur===eve){lamp.setAttribute('aria-pressed',true);root.classList.add('night')}stills[0].classList.add('on');
 let at=0,goal=0,next=0,play=null,fails=0,landed=-1e4,ringT;
 // φόρτωση: πρώτα οι διαδρομές προς τα κάτω, ποτέ όσο παίζει κάποια
-const clip=(S,k)=>new Promise((ok,no)=>fetch(`k/${S.id}${k}.${EXT}${V}`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{const v=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=URL.createObjectURL(b);v.onloadeddata=()=>ok(v);v.onerror=no;v.load()}).catch(no));
+const FF=/Firefox\//.test(navigator.userAgent);
+const clip=(S,k)=>new Promise((ok,no)=>fetch(`k/${S.id}${k}.${EXT}${V}`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(FF)return ok({src:URL.createObjectURL(b)});const v=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=URL.createObjectURL(b);v.onloadeddata=()=>ok(v);v.onerror=no;v.load()}).catch(no));
 const NEAR=[['1f','2f','3f','1b'],['2f','1b','3f','2b'],['3f','2b','3b','1b'],['3b','2b','1b']];
 const load=async S=>{if(S.want)return S.wake?.();S.want=true;if(calm||light)return NAMES.forEach((n,i)=>S.src(i));S.src(1);const had=new Set;
   for(;;){while(play||S!==cur){if(S.dead)return;await new Promise(r=>setTimeout(r,120))}if(S.dead||had.size===6)return;const k=NEAR[at].find(k=>!had.has(k));if(!k){await new Promise(r=>S.wake=r);continue}
-    had.add(k);try{const v=await clip(S,k);if(S.dead){URL.revokeObjectURL(v.src);v.remove();return}S.loaded[k]=v}catch{}NAMES.forEach((n,i)=>S.src(i))}};
+    had.add(k);try{const v=await clip(S,k);if(S.dead){URL.revokeObjectURL(v.src);v.remove?.();return}S.loaded[k]=v;if(S===cur)warm()}catch{}NAMES.forEach((n,i)=>S.src(i))}};
 // το πρώτο βίντεο ξεκινάει μόλις φανεί το κτίριο, δεν περιμένει όλη τη σελίδα
 stills[0].decode().catch(()=>{}).then(()=>load(cur));
 const show=e=>{for(const f of film.children)f.classList.toggle('on',f===e)};
@@ -25,7 +26,7 @@ const HASH=['#arxi','#it','#web','#tel'];
 const panel=i=>{if(i>=0&&(i||HASH.includes(location.hash)))history.replaceState(0,'',HASH[i]);secs.forEach((e,j)=>{e.classList.toggle('on',i===j);e.inert=i!==j});clearTimeout(ringT);card.classList.remove('ring');if(i===3)ringT=setTimeout(ring,700)};
 const mark=i=>nav.forEach((e,j)=>j+1===i?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));const spot=i=>dots.forEach((e,j)=>j===i?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));dots.forEach((e,i)=>e.onclick=()=>{if(i!==goal)go(i)});
 const clamp=i=>Math.max(0,Math.min(END,i));
-function land(i){at=i;play=null;cur.wake?.();landed=performance.now();show(stills[i]);
+function land(i){at=i;play=null;cur.wake?.();landed=performance.now();show(stills[i]);if(FF)setTimeout(warm,700);
   if(goal===i&&next){const g=clamp(i+next);next=0;if(g!==i)return aim(g)}
   goal===i?panel(i):step()}
 function step(){ // ένα βήμα προς τη στάση-στόχο
@@ -34,9 +35,14 @@ function step(){ // ένα βήμα προς τη στάση-στόχο
   v=fresh(k);const to=at+dir,run=play={v,dir,to};if(!FF)v.currentTime=0;
   guard(run);const first=()=>{if(play===run){run.seen=true;show(v)}};v.requestVideoFrameCallback?v.requestVideoFrameCallback(first):v.addEventListener('playing',first,{once:true});
   v.onended=()=>{if(play===run)land(to)};v.play().catch(()=>{if(play===run)land(to)})}
-// στον Firefox ένα βίντεο που περίμενε ακίνητο μερικά δευτερόλεπτα μπορεί να μην ξεκινήσει: παίζουμε πάντα καινούργιο αντίγραφο από τη μνήμη
-const FF=/Firefox\//.test(navigator.userAgent);
-function fresh(k){const v=loaded[k];if(!v||!FF)return v;const n=layer('video','fr');n.muted=n.playsInline=true;n.preload='auto';n.disablePictureInPicture=true;n.src=v.src;n.len=v.len||v.duration;loaded[k]=n;v.onended=v.onseeked=null;v.removeAttribute('src');v.load();v.remove();return n}
+// στον Firefox ένα βίντεο που περίμενε ακίνητο πάνω από 5 δευτερόλεπτα δεν ξεκινάει. Κρατάμε μόνο τα αρχεία στη μνήμη
+// και φτιάχνουμε το βίντεο λίγο πριν χρειαστεί: μόλις κουνηθεί το ποντίκι ή φτάσουμε σε χώρο
+const drop=o=>{if(!o.el)return;o.el.onended=o.el.onseeked=null;o.el.removeAttribute('src');o.el.load();o.el.remove();o.el=null};
+const isNew=o=>o.el&&performance.now()-o.t<4000&&o.el.paused&&!o.el.ended&&!o.el.currentTime;
+function fresh(k){const o=loaded[k];if(!o||!FF)return o;if(isNew(o))return o.el;drop(o);const v=o.el=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=o.src;o.t=performance.now();return v}
+function warm(){if(!FF||play||document.hidden||scrollY>1||performance.now()-landed<650)return;const need=[at<END&&at+1+'f',at>0&&at+'b'];
+  for(const S of [day,eve])for(const k in S.loaded)if(S!==cur||!need.includes(k))drop(S.loaded[k]);need.forEach(k=>k&&fresh(k))}
+if(FF)addEventListener('pointermove',warm,{passive:true});
 // αν το βίντεο δεν δείξει εικόνα ή σταματήσει, περνάμε μαλακά στον χώρο: η ροδέλα δεν μένει ποτέ δεσμευμένη
 function guard(run){let last=-1,still=0;const tick=()=>{if(play!==run){if(run.seen&&run.v.ended)fails=0;return}const t=run.v.currentTime;if(!document.hidden)still=run.seen&&t!==last?0:still+1;last=t;
     if(still<6)return setTimeout(tick,120);
@@ -44,7 +50,7 @@ function guard(run){let last=-1,still=0;const tick=()=>{if(play!==run){if(run.se
 function turn(){ // άλλαξε γνώμη στη μέση: από το ίδιο σημείο, ανάποδα
   const p=play,home=at;if((goal-home)*p.dir>0)return;
   const v=fresh((p.dir>0?p.to:home)+(p.dir>0?'b':'f'));if(!v)return;const run=play={v,dir:-p.dir,to:home};guard(run);at=p.to;p.v.pause();
-  v.onseeked=()=>{v.onseeked=null;if(play!==run)return;v.play().catch(()=>{if(play===run)land(home)});run.seen=true;show(v)};v.onended=()=>{if(play===run)land(home)};const seek=()=>v.currentTime=Math.max(.001,(v.len||v.duration)*(1-p.v.currentTime/p.v.duration));v.readyState?seek():v.addEventListener('loadedmetadata',seek,{once:true})}
+  v.onseeked=()=>{v.onseeked=null;if(play!==run)return;v.play().catch(()=>{if(play===run)land(home)});run.seen=true;show(v)};v.onended=()=>{if(play===run)land(home)};const seek=()=>v.currentTime=Math.max(.001,v.duration*(1-p.v.currentTime/p.v.duration));v.readyState?seek():v.addEventListener('loadedmetadata',seek,{once:true})}
 const isNight=()=>lamp.getAttribute('aria-pressed')==='true';
 function aim(g){if(g===goal)return;goal=g;mark(g);spot(g);root.classList.toggle('in',g>0||scrollY>8);root.classList.toggle('night',!g&&isNight());play?turn():step()}
 // ---- χειρονομίες: όσο είμαστε στο ταξίδι τις κρατάμε εμείς, μετά κυλάει κανονικά η σελίδα
@@ -80,10 +86,10 @@ const life=m=>{const k=2/3,r=(x,y,w,h,c,s)=>`<rect class="${c}" x="${(x*k).toFix
   return o};
 const pulse=()=>{const id=set;fetch(`k/${id}.json`).then(r=>r.json()).then(L=>{if(id!==set)return;$('.pulse',view)?.remove();const w=small?540:1280,h=small?1080:960,s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('preserveAspectRatio','xMidYMid slice');s.setAttribute('class','pulse');s.setAttribute('aria-hidden','true');s.innerHTML=L.map((l,i)=>`<path pathLength="100" style="animation-delay:${-i*.7}s" d="M${l.map(p=>(p[0]*w).toFixed(1)+' '+(p[1]*h).toFixed(1)).join('L')}"/>`).join('')+life(small);film.after(s)}).catch(()=>{})};pulse();
 // το παράθυρο έγινε στενό ή φαρδύ: παίρνουμε τις εικόνες της άλλης διάταξης, στον ίδιο χώρο
-mq.addEventListener('change',()=>{if(play){play.v.pause();play=null}next=0;at=goal;const old=[...film.children],n=cur===eve;day.dead=eve.dead=true;small=mq.matches;set=small?'m':'d';day=mk(false);eve=mk(true);cur=n?eve:day;stills=cur.stills;loaded=cur.loaded;const g=goal,S=cur;S.src(g);panel(g);pulse();
+mq.addEventListener('change',()=>{if(play){play.v.pause();play=null}next=0;at=goal;const old=[...film.children],n=cur===eve;day.dead=eve.dead=true;if(FF)for(const S of [day,eve])for(const k in S.loaded){const o=S.loaded[k];setTimeout(()=>{drop(o);URL.revokeObjectURL(o.src)},900)}small=mq.matches;set=small?'m':'d';day=mk(false);eve=mk(true);cur=n?eve:day;stills=cur.stills;loaded=cur.loaded;const g=goal,S=cur;S.src(g);panel(g);pulse();
   stills[g].decode().catch(()=>{}).then(()=>{if(S===cur&&!play)show(stills[goal]);old.forEach(e=>{if(e.localName==='video'){e.pause();URL.revokeObjectURL(e.src)}e.remove()});load(cur)})});
 // ανοίγει με νύχτα: και οι εικόνες πιο κάτω
-addEventListener('DOMContentLoaded',()=>{if(isNight())dispatchEvent(new Event('nyx'))});
+addEventListener('DOMContentLoaded',()=>{dispatchEvent(new Event('nyx'))});
 const h0=HASH.indexOf(location.hash);if(h0>0){at=goal=h0;spot(h0);cur.src(h0);root.classList.remove('night');show(stills[h0]);mark(h0);root.classList.add('in');panel(h0)}else panel(0);
 history.scrollRestoration='manual';const deep=h0<0&&location.hash.length>1&&document.getElementById(location.hash.slice(1));deep?deep.scrollIntoView():scrollTo(0,0);
 requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('boot')));
