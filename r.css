@@ -117,3 +117,4 @@ footer{position:relative;overflow:hidden}footer>*{position:relative}footer::afte
 
 @media(min-width:861px){.tw{max-height:1250px}.twin>*{max-width:2560px;margin-inline:auto}}
 @media(min-width:1600px){.how picture img{height:min(42vh,34vw);object-position:50% 38%}}
+@media(max-width:860px){.js .mob{height:calc(min(74vw,320px)*2.13)}}

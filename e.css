@@ -231,3 +231,4 @@ html:not(.nyx) .mc .lamp svg *{color:inherit}
 
 @media(min-width:861px){.tw{max-height:1250px}.twin>*{max-width:2560px;margin-inline:auto}}
 @media(min-width:600px) and (max-width:860px){.phs .pd{display:none}.phs>div{justify-content:center;overflow:visible;height:auto;max-height:470px;margin-inline:0;padding-inline:0}.phs img{width:clamp(168px,27vw,230px)}}
+.gives.one+.faq{padding-top:clamp(16px,2.4vw,40px)}

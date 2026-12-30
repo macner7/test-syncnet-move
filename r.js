@@ -19,7 +19,7 @@ new IntersectionObserver(e=>S.classList.toggle('vis',e[0].isIntersecting),{thres
 // νύχτα: αλλάζουν και οι δύο αίθουσες πιο κάτω
 addEventListener('nyx',()=>{const n=document.documentElement.classList.contains('nyx');$$('.tw img').forEach(e=>e.setAttribute('src',e.getAttribute('src').replace(/^e\/(n-)?/,n?'e/n-':'e/')));$$('.how picture,.con picture').forEach(p=>p.querySelectorAll('source,img').forEach(e=>{const a=e.localName==='img'?'src':'srcset';e.setAttribute(a,e.getAttribute(a).replace(/k\/(n-)?/,n?'k/n-':'k/'))}))});
 // φόρμα
-const f=$('#f'),msg=$('#msg'),ok={name:v=>v?'':'Γράψτε το όνομά σας.',phone:v=>/^\S+@\S+\.\S{2,}$/.test(v)||(/^[+\d\s().-]+$/.test(v)&&v.replace(/\D/g,'').length>=10)?'':v?'Ελέγξτε το: χρειάζεται τηλέφωνο με 10 ψηφία ή ένα email.':'Γράψτε ένα τηλέφωνο ή ένα email.'};
+const f=$('#f'),msg=$('#msg'),ok={name:v=>v?'':'Γράψτε το όνομά σας.',phone:v=>/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v)||(/^[+\d\s().-]+$/.test(v)&&/^\d{10,15}$/.test(v.replace(/\D/g,'')))?'':v?'Ελέγξτε το: χρειάζεται τηλέφωνο με 10 ψηφία ή ένα email.':'Γράψτε ένα τηλέφωνο ή ένα email.'};
 const check=n=>{const i=f.elements[n],e=ok[n](i.value.trim());$('#e-'+n).textContent=e;e?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid');return!e};
 for(const n in ok)f.elements[n].addEventListener('input',e=>{if(e.target.hasAttribute('aria-invalid'))check(n)});
 f.noValidate=true;f.addEventListener('submit',e=>{const bad=Object.keys(ok).filter(n=>!check(n));if(bad.length){e.preventDefault();msg.textContent='';f.elements[bad[0]].focus()}else if(window.steile){e.preventDefault();window.steile(f,msg)}});
