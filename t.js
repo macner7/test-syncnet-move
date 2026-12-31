@@ -11,9 +11,11 @@ const V='?17',mk=night=>{const id=(night?'n':'')+set,S={id,loaded:{},want:false,
   S.src=i=>S.stills[i].getAttribute('src')||(S.stills[i].src=`k/s${id}${NAMES[i]}.webp${V}`);return S};
 let day=mk(false),eve=mk(true),cur=root.classList.contains('nyx')?eve:day,stills=cur.stills,loaded=cur.loaded;cur.src(0);if(cur===eve){lamp.setAttribute('aria-pressed',true);root.classList.add('night')}stills[0].classList.add('on');
 let at=0,goal=0,next=0,play=null,fails=0,landed=-1e4,ringT;
+// η πρώτη διαδρομή ξεκινάει σχεδόν ακίνητη και η ροδέλα έμοιαζε να κολλάει: μπαίνουμε 5 καρέ πιο μέσα
+const from=k=>k==='1f'?1/12:0,cue=(v,k)=>{if(Math.abs(v.currentTime-from(k))>.01)v.currentTime=from(k)};
 // φόρτωση: πρώτα οι διαδρομές προς τα κάτω, ποτέ όσο παίζει κάποια
 const FF=/Firefox\//.test(navigator.userAgent);
-const clip=(S,k)=>new Promise((ok,no)=>fetch(`k/${S.id}${k}.${EXT}${V}`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(FF)return ok({src:URL.createObjectURL(b)});const v=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=URL.createObjectURL(b);v.onloadeddata=()=>ok(v);v.onerror=no;v.load()}).catch(no));
+const clip=(S,k)=>new Promise((ok,no)=>fetch(`k/${S.id}${k}.${EXT}${V}`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(FF)return ok({src:URL.createObjectURL(b)});const v=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=URL.createObjectURL(b);v.onloadeddata=()=>{v.onloadeddata=null;if(!from(k))return ok(v);v.onseeked=()=>{v.onseeked=null;ok(v)};cue(v,k)};v.onerror=no;v.load()}).catch(no));
 const NEAR=[['1f','2f','3f','1b'],['2f','1b','3f','2b'],['3f','2b','3b','1b'],['3b','2b','1b']];
 const load=async S=>{if(S.want)return S.wake?.();S.want=true;if(calm||light)return NAMES.forEach((n,i)=>S.src(i));S.src(1);const had=new Set;
   for(;;){while(play||S!==cur){if(S.dead)return;await new Promise(r=>setTimeout(r,120))}if(S.dead||had.size===6)return;const k=NEAR[at].find(k=>!had.has(k));if(!k){await new Promise(r=>S.wake=r);continue}
@@ -26,21 +28,23 @@ const HASH=['#arxi','#it','#web','#tel'];
 const panel=i=>{if(i>=0&&(i||HASH.includes(location.hash)))history.replaceState(0,'',HASH[i]);secs.forEach((e,j)=>{e.classList.toggle('on',i===j);e.inert=i!==j});clearTimeout(ringT);card.classList.remove('ring');if(i===3)ringT=setTimeout(ring,700)};
 const mark=i=>nav.forEach((e,j)=>j+1===i?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));const spot=i=>dots.forEach((e,j)=>j===i?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));dots.forEach((e,i)=>e.onclick=()=>{if(i!==goal)go(i)});
 const clamp=i=>Math.max(0,Math.min(END,i));
-function land(i){at=i;play=null;cur.wake?.();landed=performance.now();show(stills[i]);if(FF)setTimeout(warm,700);
+function land(i){at=i;play=null;cur.wake?.();landed=performance.now();const m=stills[i];if(m.complete)show(m);else{const S=cur,k=()=>{if(S===cur&&at===i&&!play){show(m);if(FF)setTimeout(warm,700)}};m.decode().then(k,k)} // αργή σύνδεση: μένει το τελευταίο καρέ ώσπου να έρθει η εικόνα
+  if(FF)setTimeout(warm,700);
   if(goal===i&&next){const g=clamp(i+next);next=0;if(g!==i)return aim(g)}
   goal===i?panel(i):step()}
 function step(){ // ένα βήμα προς τη στάση-στόχο
   if(play||goal===at)return;const dir=goal>at?1:-1,k=(dir>0?at+1:at)+(dir>0?'f':'b');let v=loaded[k];panel(-1);
   const cut=!v||calm||fails>1||Math.abs(goal-at)>1;film.classList.toggle('soft',cut&&!calm);if(cut){const g=goal;cur.src(g);return land(g)} // το βίντεο δεν ήρθε ακόμα: μαλακό πέρασμα
-  v=fresh(k);const to=at+dir,run=play={v,dir,to};if(!FF)v.currentTime=0;
+  v=fresh(k);const to=at+dir,run=play={v,dir,to};if(!FF)cue(v,k);
+  cur.src(to);stills[to].decode().catch(()=>{}); // η εικόνα του χώρου ετοιμάζεται όσο παίζει το βίντεο
   guard(run);const first=()=>{if(play===run){run.seen=true;show(v)}};v.requestVideoFrameCallback?v.requestVideoFrameCallback(first):v.addEventListener('playing',first,{once:true});
-  v.onended=()=>{if(play===run)land(to)};v.play().catch(()=>{if(play===run)land(to)})}
+  v.onended=()=>{if(play===run)land(to);if(!FF)setTimeout(()=>{if(play?.v!==v)cue(v,k)},700)};v.play().catch(()=>{if(play===run)land(to)})}
 // στον Firefox ένα βίντεο που περίμενε ακίνητο πάνω από 5 δευτερόλεπτα δεν ξεκινάει. Κρατάμε μόνο τα αρχεία στη μνήμη
 // και φτιάχνουμε το βίντεο λίγο πριν χρειαστεί: μόλις κουνηθεί το ποντίκι ή φτάσουμε σε χώρο
 const drop=o=>{if(!o.el)return;o.el.onended=o.el.onseeked=null;o.el.removeAttribute('src');o.el.load();o.el.remove();o.el=null};
-const isNew=o=>o.el&&performance.now()-o.t<4000&&o.el.paused&&!o.el.ended&&!o.el.currentTime;
-function fresh(k){const o=loaded[k];if(!o||!FF)return o;if(isNew(o))return o.el;drop(o);const v=o.el=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=o.src;o.t=performance.now();return v}
-function warm(){if(!FF||play||document.hidden||scrollY>1||performance.now()-landed<650)return;const need=[at<END&&at+1+'f',at>0&&at+'b'];
+const isNew=o=>o.el&&performance.now()-o.t<4000&&o.el.paused&&!o.el.ended&&!o.el.played.length;
+function fresh(k){const o=loaded[k];if(!o||!FF)return o;if(isNew(o))return o.el;drop(o);const v=o.el=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=o.src;if(from(k))v.currentTime=from(k);o.t=performance.now();return v}
+function warm(){if(!FF||play||$('video.on',film)||document.hidden||scrollY>1||performance.now()-landed<650)return;const need=[at<END&&at+1+'f',at>0&&at+'b'];
   for(const S of [day,eve])for(const k in S.loaded)if(S!==cur||!need.includes(k))drop(S.loaded[k]);need.forEach(k=>k&&fresh(k))}
 if(FF)addEventListener('pointermove',warm,{passive:true});
 // αν το βίντεο δεν δείξει εικόνα ή σταματήσει, περνάμε μαλακά στον χώρο: η ροδέλα δεν μένει ποτέ δεσμευμένη
