@@ -7,6 +7,9 @@ root.classList.add('js');
 const EXT=document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"')?'mp4':'webm';
 const film=document.createElement('div');film.className='film';film.setAttribute('aria-hidden','true');view.prepend(film);
 const layer=(tag,c)=>{const e=document.createElement(tag);e.className=c;film.append(e);return e};
+// μεγάλα βίντεο (2560, κινητό 900) μόνο όπου η οθόνη τα δείχνει και η συσκευή τα παίζει άνετα· αλλιώς τα ελαφριά
+let hq=false;const HQ=(async()=>{try{if(EXT!=='mp4'||light||!navigator.mediaCapabilities)return;const W=small?900:2560,H=small?1800:1920,need=Math.max(innerWidth,innerHeight*W/H)*devicePixelRatio;if(need<(small?700:1700))return;
+  const r=await navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:`video/mp4; codecs="avc1.${small?'640033':'640034'}"`,width:W,height:H,bitrate:16e6,framerate:60}});hq=r.supported&&r.smooth&&r.powerEfficient}catch{}})();
 const V='?17',mk=night=>{const id=(night?'n':'')+set,S={id,loaded:{},want:false,stills:NAMES.map(()=>{const m=layer('img','fr');m.alt='';m.decoding='async';return m})};
   S.src=i=>S.stills[i].getAttribute('src')||(S.stills[i].src=`k/s${id}${NAMES[i]}.webp${V}`);return S};
 let day=mk(false),eve=mk(true),cur=root.classList.contains('nyx')?eve:day,stills=cur.stills,loaded=cur.loaded;cur.src(0);if(cur===eve){lamp.setAttribute('aria-pressed',true);root.classList.add('night')}stills[0].classList.add('on');
@@ -15,9 +18,10 @@ let at=0,goal=0,next=0,play=null,fails=0,landed=-1e4,ringT;
 const from=k=>k==='1f'?1/12:0,cue=(v,k)=>{if(Math.abs(v.currentTime-from(k))>.01)v.currentTime=from(k)};
 // φόρτωση: πρώτα οι διαδρομές προς τα κάτω, ποτέ όσο παίζει κάποια
 const FF=/Firefox\//.test(navigator.userAgent);
-const clip=(S,k)=>new Promise((ok,no)=>fetch(`k/${S.id}${k}.${EXT}${V}`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(FF)return ok({src:URL.createObjectURL(b)});const v=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=URL.createObjectURL(b);v.onloadeddata=()=>{v.onloadeddata=null;if(!from(k))return ok(v);v.onseeked=()=>{v.onseeked=null;ok(v)};cue(v,k)};v.onerror=no;v.load()}).catch(no));
+const get=async n=>{let r;if(hq)r=await fetch(`k/h${n}.mp4?1`);if(!r?.ok)r=await fetch(`k/${n}.${EXT}${V}`);if(!r.ok)throw 0;return r.blob()};
+const clip=(S,k)=>new Promise((ok,no)=>get(S.id+k).then(b=>{if(FF)return ok({src:URL.createObjectURL(b)});const v=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=URL.createObjectURL(b);v.onloadeddata=()=>{v.onloadeddata=null;if(!from(k))return ok(v);v.onseeked=()=>{v.onseeked=null;ok(v)};cue(v,k)};v.onerror=no;v.load()}).catch(no));
 const NEAR=[['1f','2f','3f','1b'],['2f','1b','3f','2b'],['3f','2b','3b','1b'],['3b','2b','1b']];
-const load=async S=>{if(S.want)return S.wake?.();S.want=true;if(calm||light)return NAMES.forEach((n,i)=>S.src(i));S.src(1);const had=new Set;
+const load=async S=>{if(S.want)return S.wake?.();S.want=true;await HQ;if(calm||light)return NAMES.forEach((n,i)=>S.src(i));S.src(1);const had=new Set;
   for(;;){while(play||S!==cur){if(S.dead)return;await new Promise(r=>setTimeout(r,120))}if(S.dead||had.size===6)return;const k=NEAR[at].find(k=>!had.has(k));if(!k){await new Promise(r=>S.wake=r);continue}
     had.add(k);try{const v=await clip(S,k);if(S.dead){URL.revokeObjectURL(v.src);v.remove?.();return}S.loaded[k]=v;if(S===cur)warm()}catch{}NAMES.forEach((n,i)=>S.src(i))}};
 // το πρώτο βίντεο ξεκινάει μόλις φανεί το κτίριο, δεν περιμένει όλη τη σελίδα
