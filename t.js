@@ -18,8 +18,8 @@ let at=0,goal=0,next=0,play=null,fails=0,landed=-1e4,ringT;
 const from=k=>k==='1f'&&!FF?1/12:0,cue=(v,k)=>{if(Math.abs(v.currentTime-from(k))>.01)v.currentTime=from(k)};
 // φόρτωση: πρώτα οι διαδρομές προς τα κάτω, ποτέ όσο παίζει κάποια
 const FF=/Firefox\//.test(navigator.userAgent);root.classList.toggle('ff',FF);
-const get=async n=>{let r;if(hq)r=await fetch(`k/h${n}.mp4?1`);if(!r?.ok)r=await fetch(`k/${n}.${EXT}${V}`);if(!r.ok)throw 0;return r.blob()};
-const clip=(S,k)=>new Promise((ok,no)=>get(S.id+k).then(b=>{if(FF)return ok({src:URL.createObjectURL(b)});const v=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=URL.createObjectURL(b);v.onloadeddata=()=>{v.onloadeddata=null;if(!from(k))return ok(v);v.onseeked=()=>{v.onseeked=null;ok(v)};cue(v,k)};v.onerror=no;v.load()}).catch(no));
+const get=async n=>{let r,big=false;if(hq){r=await fetch(`k/h${n}.mp4?1`);big=r.ok}if(!r?.ok)r=await fetch(`k/${n}.${EXT}${V}`);if(!r.ok)throw 0;const b=await r.blob();b.big=big;return b};
+const clip=(S,k)=>new Promise((ok,no)=>get(S.id+k).then(b=>{if(FF)return ok({src:URL.createObjectURL(b),big:b.big});const v=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=URL.createObjectURL(b);v.onloadeddata=()=>{v.onloadeddata=null;if(!from(k))return ok(v);v.onseeked=()=>{v.onseeked=null;ok(v)};cue(v,k)};v.onerror=no;v.load()}).catch(no));
 const NEAR=[['1f','2f','3f','1b'],['2f','1b','3f','2b'],['3f','2b','3b','1b'],['3b','2b','1b']];
 const load=async S=>{if(S.want)return S.wake?.();S.want=true;await HQ;if(calm||light)return NAMES.forEach((n,i)=>S.src(i));S.src(1);const had=new Set;
   for(;;){while(play||S!==cur){if(S.dead)return;await new Promise(r=>setTimeout(r,120))}if(S.dead||had.size===6)return;const k=NEAR[at].find(k=>!had.has(k));if(!k){await new Promise(r=>S.wake=r);continue}
@@ -46,17 +46,22 @@ function step(){ // ένα βήμα προς τη στάση-στόχο
   const soon=()=>{if(play!==run||goal!==to||next)return;const left=v.duration-v.currentTime;left<.4?panel(to):setTimeout(soon,left*1000-370)};v.requestVideoFrameCallback?v.requestVideoFrameCallback(first):v.addEventListener('playing',first,{once:true});
   v.onended=()=>{if(play===run)land(to);if(!FF)setTimeout(()=>{if(play?.v!==v)cue(v,k)},700)};v.play().catch(()=>{if(play===run)land(to)})}
 // στον Firefox ένα βίντεο που περίμενε ακίνητο πάνω από 5 δευτερόλεπτα δεν ξεκινάει. Κρατάμε μόνο τα αρχεία στη μνήμη
-// και φτιάχνουμε το βίντεο λίγο πριν χρειαστεί: μόλις κουνηθεί το ποντίκι ή φτάσουμε σε χώρο
+// και φτιάχνουμε το βίντεο μόλις φτάσουμε σε χώρο· μετά το κρατάει ξύπνιο η beat
 const drop=o=>{if(!o.el)return;o.el.onended=o.el.onseeked=null;o.el.removeAttribute('src');o.el.load();o.el.remove();o.el=null};
 const isNew=o=>o.el&&performance.now()-o.t<4000&&o.el.paused&&!o.el.ended&&!o.el.played.length;
 function fresh(k){const o=loaded[k];if(!o||!FF)return o;if(isNew(o))return o.el;drop(o);const v=o.el=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=o.src;if(from(k))v.currentTime=from(k);o.t=performance.now();return v}
 function warm(){if(!FF||play||$('video.on',film)||document.hidden||scrollY>1||performance.now()-landed<650)return;const need=[at<END&&at+1+'f',at>0&&at+'b'];
-  for(const S of [day,eve])for(const k in S.loaded)if(S!==cur||!need.includes(k))drop(S.loaded[k]);need.forEach(k=>k&&fresh(k));if(hq&&at<END)ahead(at+1+'f')}
+  for(const S of [day,eve])for(const k in S.loaded)if(S!==cur||!need.includes(k))drop(S.loaded[k]);need.forEach(k=>k&&fresh(k));if(at<END)ahead(at+1+'f')}
 // ο Firefox σταματάει για λίγο όταν πρωτοεμφανίζεται βίντεο: δείχνουμε από πριν το πρώτο καρέ, που είναι ίδιο με την εικόνα
-function ahead(k){const o=loaded[k],v=o?.el,i=at;if(!v)return;const ok=()=>!play&&at===i&&goal===i&&o.el===v&&loaded[k]===o;
-  const go=()=>{if(!ok()||scrollY>1||performance.now()-o.t>2500)return;show(v);setTimeout(()=>{if(ok()&&v.classList.contains('on'))show(stills[i])},4000-(performance.now()-o.t))};
+function ahead(k){const o=loaded[k],v=o?.el,i=at;if(!v||!o.big)return;const ok=()=>!play&&at===i&&goal===i&&o.el===v&&loaded[k]===o;
+  const go=()=>{if(!ok()||scrollY>1||performance.now()-o.t>2500)return;show(v)};
   v.readyState>1?go():v.addEventListener('loadeddata',()=>requestAnimationFrame(go),{once:true})}
-if(FF)addEventListener('pointermove',warm,{passive:true});
+// όσο κοιτάμε έναν χώρο, κάθε 2 δευτερόλεπτα ξαναζητάμε το ίδιο πρώτο καρέ: έτσι το βίντεο δεν κοιμάται και ξεκινάει αμέσως,
+// ακόμα κι όταν κάποιος κυλάει με δύο δάχτυλα χωρίς να κουνήσει το ποντίκι
+function beat(){if(play||document.hidden||scrollY>1||performance.now()-landed<650)return;let old=false;
+  for(const k of [at<END&&at+1+'f',at>0&&at+'b']){const o=k&&loaded[k];if(!o)continue;if(!isNew(o))old=true;else if(o.el.readyState>1&&!o.el.seeking){o.t=performance.now();o.el.currentTime=0}}
+  if(!old)return;if($('video.on',film)){show(stills[at]);setTimeout(warm,300)}else warm()}
+if(FF){addEventListener('pointermove',warm,{passive:true});document.addEventListener('visibilitychange',beat);setInterval(beat,2000)}
 // αν το βίντεο δεν δείξει εικόνα ή σταματήσει, περνάμε μαλακά στον χώρο: η ροδέλα δεν μένει ποτέ δεσμευμένη
 function guard(run){let last=-1,still=0;const tick=()=>{if(play!==run){if(run.seen&&run.v.ended)fails=0;return}const t=run.v.currentTime;if(!document.hidden)still=run.seen&&t!==last?0:still+1;last=t;
     if(still<6)return setTimeout(tick,120);
