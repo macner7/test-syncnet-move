@@ -18,7 +18,7 @@ let at=0,goal=0,next=0,play=null,fails=0,landed=-1e4,ringT;
 const from=k=>k==='1f'&&!FF?1/12:0,cue=(v,k)=>{if(Math.abs(v.currentTime-from(k))>.01)v.currentTime=from(k)};
 // φόρτωση: πρώτα οι διαδρομές προς τα κάτω, ποτέ όσο παίζει κάποια
 const FF=/Firefox\//.test(navigator.userAgent);root.classList.toggle('ff',FF);
-const get=async n=>{let r,big=false;if(hq){r=await fetch(`k/h${n}.mp4?1`);big=r.ok}if(!r?.ok)r=await fetch(`k/${n}.${EXT}${V}`);if(!r.ok)throw 0;const b=await r.blob();b.big=big;return b};
+const get=async n=>{let r,big=false;if(hq){r=await fetch(`k/h${n}.mp4?2`);big=r.ok}if(!r?.ok)r=await fetch(`k/${n}.${EXT}?18`);if(!r.ok)throw 0;const b=await r.blob();b.big=big;return b};
 const clip=(S,k)=>new Promise((ok,no)=>get(S.id+k).then(b=>{if(FF)return ok({src:URL.createObjectURL(b),big:b.big});const v=layer('video','fr');v.muted=v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;v.src=URL.createObjectURL(b);v.onloadeddata=()=>{v.onloadeddata=null;if(!from(k))return ok(v);v.onseeked=()=>{v.onseeked=null;ok(v)};cue(v,k)};v.onerror=no;v.load()}).catch(no));
 const NEAR=[['1f','2f','3f','1b'],['2f','1b','3f','2b'],['3f','2b','3b','1b'],['3b','2b','1b']];
 const load=async S=>{if(S.want)return S.wake?.();S.want=true;await HQ;if(calm||light)return NAMES.forEach((n,i)=>S.src(i));S.src(1);const had=new Set;
@@ -32,12 +32,12 @@ const HASH=['#arxi','#it','#web','#tel'];
 const panel=i=>{if(i>=0&&(i||HASH.includes(location.hash)))history.replaceState(0,'',HASH[i]);secs.forEach((e,j)=>{e.classList.toggle('on',i===j);e.inert=i!==j});clearTimeout(ringT);card.classList.remove('ring');if(i===3)ringT=setTimeout(ring,700)};
 const mark=i=>nav.forEach((e,j)=>j+1===i?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));const spot=i=>dots.forEach((e,j)=>j===i?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));dots.forEach((e,i)=>e.onclick=()=>{if(i!==goal)go(i)});
 const clamp=i=>Math.max(0,Math.min(END,i));
-function land(i){at=i;play=null;cur.wake?.();landed=performance.now();const m=stills[i];if(m.complete)show(m);else{const S=cur,k=()=>{if(S===cur&&at===i&&!play){show(m);if(FF)setTimeout(warm,700)}};m.decode().then(k,k)} // αργή σύνδεση: μένει το τελευταίο καρέ ώσπου να έρθει η εικόνα
+function land(i){at=i;play=null;film.classList.add('arr');cur.wake?.();landed=performance.now();const m=stills[i];if(m.complete)show(m);else{const S=cur,k=()=>{if(S===cur&&at===i&&!play){show(m);if(FF)setTimeout(warm,700)}};m.decode().then(k,k)} // αργή σύνδεση: μένει το τελευταίο καρέ ώσπου να έρθει η εικόνα
   if(FF)setTimeout(warm,700);
   if(goal===i&&next){const g=clamp(i+next);next=0;if(g!==i)return aim(g)}
   goal===i?panel(i):step()}
 function step(){ // ένα βήμα προς τη στάση-στόχο
-  if(play||goal===at)return;const dir=goal>at?1:-1,k=(dir>0?at+1:at)+(dir>0?'f':'b');let v=loaded[k];panel(-1);
+  if(play||goal===at)return;film.classList.remove('arr');const dir=goal>at?1:-1,k=(dir>0?at+1:at)+(dir>0?'f':'b');let v=loaded[k];panel(-1);
   const cut=!v||calm||fails>1||Math.abs(goal-at)>1;film.classList.toggle('soft',cut&&!calm);if(cut){const g=goal;cur.src(g);return land(g)} // το βίντεο δεν ήρθε ακόμα: μαλακό πέρασμα
   v=fresh(k);const to=at+dir,run=play={v,dir,to};if(!FF)cue(v,k);
   cur.src(to);stills[to].decode().catch(()=>{}); // η εικόνα του χώρου ετοιμάζεται όσο παίζει το βίντεο
