@@ -9,7 +9,7 @@ const film=document.createElement('div');film.className='film';film.setAttribute
 const layer=(tag,c)=>{const e=document.createElement(tag);e.className=c;film.append(e);return e};
 // μεγάλα βίντεο (2560, κινητό 900) μόνο όπου η οθόνη τα δείχνει και η συσκευή τα παίζει άνετα· αλλιώς τα ελαφριά
 let hq=false;const HQ=(async()=>{try{if(EXT!=='mp4'||light||!navigator.mediaCapabilities)return;const W=small?900:2560,H=small?1800:1920,need=Math.max(innerWidth,innerHeight*W/H)*devicePixelRatio;if(need<(small?700:1700))return;
-  const r=await navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:`video/mp4; codecs="avc1.${small?'640033':'640034'}"`,width:W,height:H,bitrate:16e6,framerate:60}});hq=r.supported&&r.smooth&&r.powerEfficient}catch{}})();
+  const r=await navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:`video/mp4; codecs="avc1.${small?'640033':'640034'}"`,width:W,height:H,bitrate:16e6,framerate:60}});hq=r.supported&&r.smooth&&r.powerEfficient;film.classList.toggle('hq',hq)}catch{}})();
 const V='?17',mk=night=>{const id=(night?'n':'')+set,S={id,loaded:{},want:false,stills:NAMES.map(()=>{const m=layer('img','fr');m.alt='';m.decoding='async';return m})};
   S.src=i=>S.stills[i].getAttribute('src')||(S.stills[i].src=`k/s${id}${NAMES[i]}.webp${V}`);return S};
 let day=mk(false),eve=mk(true),cur=root.classList.contains('nyx')?eve:day,stills=cur.stills,loaded=cur.loaded;cur.src(0);if(cur===eve){lamp.setAttribute('aria-pressed',true);root.classList.add('night')}stills[0].classList.add('on');
@@ -41,7 +41,9 @@ function step(){ // ένα βήμα προς τη στάση-στόχο
   const cut=!v||calm||fails>1||Math.abs(goal-at)>1;film.classList.toggle('soft',cut&&!calm);if(cut){const g=goal;cur.src(g);return land(g)} // το βίντεο δεν ήρθε ακόμα: μαλακό πέρασμα
   v=fresh(k);const to=at+dir,run=play={v,dir,to};if(!FF)cue(v,k);
   cur.src(to);stills[to].decode().catch(()=>{}); // η εικόνα του χώρου ετοιμάζεται όσο παίζει το βίντεο
-  guard(run);const first=()=>{if(play===run){run.seen=true;show(v)}};v.requestVideoFrameCallback?v.requestVideoFrameCallback(first):v.addEventListener('playing',first,{once:true});
+  guard(run);const first=()=>{if(play===run){run.seen=true;show(v);if(to)soon()}};
+  // το κείμενο μπαίνει όσο η κάμερα φρενάρει, όχι αφού σταματήσει
+  const soon=()=>{if(play!==run||goal!==to||next)return;const left=v.duration-v.currentTime;left<.4?panel(to):setTimeout(soon,left*1000-370)};v.requestVideoFrameCallback?v.requestVideoFrameCallback(first):v.addEventListener('playing',first,{once:true});
   v.onended=()=>{if(play===run)land(to);if(!FF)setTimeout(()=>{if(play?.v!==v)cue(v,k)},700)};v.play().catch(()=>{if(play===run)land(to)})}
 // στον Firefox ένα βίντεο που περίμενε ακίνητο πάνω από 5 δευτερόλεπτα δεν ξεκινάει. Κρατάμε μόνο τα αρχεία στη μνήμη
 // και φτιάχνουμε το βίντεο λίγο πριν χρειαστεί: μόλις κουνηθεί το ποντίκι ή φτάσουμε σε χώρο
@@ -57,7 +59,7 @@ function guard(run){let last=-1,still=0;const tick=()=>{if(play!==run){if(run.se
     fails++;run.v.pause();film.classList.toggle('soft',!calm);cur.src(run.to);land(run.to)};setTimeout(tick,120)}
 function turn(){ // άλλαξε γνώμη στη μέση: από το ίδιο σημείο, ανάποδα
   const p=play,home=at;if((goal-home)*p.dir>0)return;
-  const v=fresh((p.dir>0?p.to:home)+(p.dir>0?'b':'f'));if(!v)return;const run=play={v,dir:-p.dir,to:home};guard(run);at=p.to;p.v.pause();
+  const v=fresh((p.dir>0?p.to:home)+(p.dir>0?'b':'f'));if(!v)return;const run=play={v,dir:-p.dir,to:home};panel(-1);guard(run);at=p.to;p.v.pause();
   v.onseeked=()=>{v.onseeked=null;if(play!==run)return;v.play().catch(()=>{if(play===run)land(home)});run.seen=true;show(v)};v.onended=()=>{if(play===run)land(home)};const seek=()=>v.currentTime=Math.max(.001,v.duration*(1-p.v.currentTime/p.v.duration));v.readyState?seek():v.addEventListener('loadedmetadata',seek,{once:true})}
 const isNight=()=>lamp.getAttribute('aria-pressed')==='true';
 function aim(g){if(g===goal)return;goal=g;mark(g);spot(g);root.classList.toggle('in',g>0||scrollY>8);root.classList.toggle('night',!g&&isNight());play?turn():step()}
