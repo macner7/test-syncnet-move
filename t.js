@@ -70,6 +70,7 @@ function turn(){ // άλλαξε γνώμη στη μέση: από το ίδι�
   const p=play,home=at;if((goal-home)*p.dir>0)return;
   const v=fresh((p.dir>0?p.to:home)+(p.dir>0?'b':'f'));if(!v)return;const run=play={v,dir:-p.dir,to:home};panel(-1);guard(run);at=p.to;p.v.pause();
   v.onseeked=()=>{v.onseeked=null;if(play!==run)return;v.play().catch(()=>{if(play===run)land(home)});run.seen=true;show(v)};v.onended=()=>{if(play===run)land(home)};const seek=()=>v.currentTime=Math.max(.001,v.duration*(1-p.v.currentTime/p.v.duration));v.readyState?seek():v.addEventListener('loadedmetadata',seek,{once:true})}
+new ResizeObserver(([e])=>view.style.setProperty('--tel',Math.round(e.target.offsetHeight)+'px')).observe($('.p.tel>div',tour));
 const isNight=()=>lamp.getAttribute('aria-pressed')==='true';
 function aim(g){if(g===goal)return;goal=g;mark(g);spot(g);root.classList.toggle('in',g>0||scrollY>8);root.classList.toggle('night',!g&&isNight());play?turn():step()}
 // ---- χειρονομίες: όσο είμαστε στο ταξίδι τις κρατάμε εμείς, μετά κυλάει κανονικά η σελίδα

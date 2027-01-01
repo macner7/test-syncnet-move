@@ -18,3 +18,4 @@
 .qrc i{font-style:normal}.qrc .q2{display:none}@media(max-width:600px){.qrc .q1{display:none}.qrc .q2{display:inline}}
 @media(min-width:390px) and (max-width:480px){.k-eshop .prod em{left:8px;padding-inline:8px;font-size:.75rem}}
 .bcd{scroll-margin-top:110px}
+.strip-b{padding:14px 16px;align-items:center;font-size:1rem}.strip-b a{display:inline-flex;align-items:center;min-height:44px}
